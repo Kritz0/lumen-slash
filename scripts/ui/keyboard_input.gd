@@ -1,18 +1,19 @@
 class_name KeyboardInput
 extends Node
 
-## Text input: the game's own keyboard, SteamVR's keyboard (tools/vr_keyboard.exe) and a real one.
+## Text input: the game's own keyboard, SteamVR's keyboard and a real one.
 
 @onready var game: Game = Game.instance
 
 var kb_target: LineEdit  # the search field the keyboard types into
 var kb_pid := 0  # the helper that shows SteamVR's keyboard, see tools/vr_keyboard.cs
 var kb_wait := 0.0
-var steam_kb_asked := -10000  # msec
+var kb_seen := ""  # the helper's latest text, so that it only overwrites the field when it changes
 const KB_RESULT := "user://vr_keyboard.txt"
 
 
-# SteamVR's keyboard needs the Windows helper; on the headset itself the game shows its own
+# The game shows its own keyboard everywhere but on Windows. On the headset itself (Linux) it is the
+# reserve next to SteamVR's.
 func _own_keyboard() -> bool:
 	return OS.get_name() != "Windows" or "--own-keyboard" in OS.get_cmdline_user_args()
 
@@ -55,37 +56,45 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	game.vr_menu.ui_vp.push_input(ev.duplicate())
 
 
-# SteamVR's own keyboard: OpenXR cannot ask for it, a small OpenVR helper does.
+# SteamVR's own keyboard: OpenXR cannot ask for it, a small OpenVR helper does. On the PC that is
+# tools/vr_keyboard.exe, on the headset frame/vr_keyboard.py.
 func _open_vr_keyboard(field: LineEdit) -> void:
 	if field != _kb_field():
 		_close_vr_keyboard()
 	kb_target = field
-	_open_steam_keyboard()
-	if _own_keyboard() or "--vr-sim" in OS.get_cmdline_user_args() or (kb_pid > 0 and OS.is_process_running(kb_pid)):
+	var on_headset := OS.get_name() == "Linux"
+	if (_own_keyboard() and not on_headset) or "--vr-sim" in OS.get_cmdline_user_args() or (kb_pid > 0 and OS.is_process_running(kb_pid)):
 		return
-	var exe := ProjectSettings.globalize_path("res://tools/vr_keyboard.exe")
-	if not FileAccess.file_exists(exe):
-		return
+	var program := "python3"
+	var args := PackedStringArray()
+	if on_headset:
+		args.append(_headset_helper())
+	else:
+		program = ProjectSettings.globalize_path("res://tools/vr_keyboard.exe")
+		if not FileAccess.file_exists(program):
+			return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KB_RESULT))
 	var spot := _keyboard_spot()
 	var numbers := PackedStringArray()
 	for row in 3:  # row by row: the three axes, then the position
 		for value in [spot.basis.x[row], spot.basis.y[row], spot.basis.z[row], spot.origin[row]]:
 			numbers.append("%.4f" % value)
-	kb_pid = OS.create_process(exe, [ProjectSettings.globalize_path(KB_RESULT), str(OS.get_process_id()),
+	args.append_array([ProjectSettings.globalize_path(KB_RESULT), str(OS.get_process_id()),
 		",".join(numbers), Marshalls.utf8_to_base64(field.text)])
-	game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\""
+	kb_seen = field.text
+	kb_pid = OS.create_process(program, args)
+	game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\"" if kb_pid > 0 \
+		else "SteamVR keyboard: the helper did not start"
 
 
-# On the headset itself (SteamOS): ask Steam for its keyboard, as on the Steam Deck. Its keys arrive
-# like those of a real keyboard. A trial: the game's own keyboard stays in case Steam shows nothing.
-func _open_steam_keyboard() -> void:
-	if OS.get_name() != "Linux" or "--vr-sim" in OS.get_cmdline_user_args():
-		return
-	var now := Time.get_ticks_msec()
-	if now - steam_kb_asked > 1500:  # one click reports more than once
-		steam_kb_asked = now
-		OS.shell_open("steam://open/keyboard")
+# python cannot read from inside the exported game, so the script is copied out first
+func _headset_helper() -> String:
+	var path := "user://vr_keyboard.py"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(FileAccess.get_file_as_string("res://frame/vr_keyboard.py"))
+		file.close()
+	return ProjectSettings.globalize_path(path)
 
 
 # in front of the player, below the eyes, tilted back; in the tracking space SteamVR shares with us
@@ -113,10 +122,13 @@ func _poll_vr_keyboard(delta: float) -> void:
 			game.song_panel.main_msg.text = "SteamVR keyboard: " + status
 		elif status == "open" or status == "done":
 			var text := Marshalls.base64_to_utf8(lines[1]) if lines[1] != "" else ""
-			if text != _kb_field().text:
+			if text != kb_seen:
+				kb_seen = text
 				_kb_set(text)
 	if not running:
 		kb_pid = 0
+		if lines.size() < 2:
+			game.song_panel.main_msg.text = "SteamVR keyboard: the helper did not start"
 		if game.song_panel.main_msg.text.begins_with("SteamVR keyboard open"):
 			game.song_panel.main_msg.text = ""
 
