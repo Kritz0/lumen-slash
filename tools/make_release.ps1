@@ -38,11 +38,15 @@ try {
 } finally { $zip.Dispose() }
 $sha = (Get-FileHash $zipFile -Algorithm SHA256).Hash.ToLower()
 
+# FrameDrop names a download after the address it ends up at. A release asset redirects to an address
+# without file name, so the install buttons use a copy on the branch "dist", which has no redirect.
+$download = "LumenSlash-$Version-linux-arm64.zip"
+
 $manifest = [ordered]@{
     schema = "framedrop.install/v1"
     name = "Lumen Slash"
     version = $Version
-    files = @([ordered]@{ url = "https://github.com/$repo/releases/download/v$Version/LumenSlash-linux-arm64.zip"; sha256 = $sha })
+    files = @([ordered]@{ url = "https://raw.githubusercontent.com/$repo/dist/$download"; sha256 = $sha })
     frameport = [ordered]@{ description = "VR rhythm game: cut the blocks to the beat." }
 }
 [IO.File]::WriteAllText("$root\lumen-slash.json", ($manifest | ConvertTo-Json -Depth 5), $utf8)
@@ -59,6 +63,16 @@ if ($Publish) {
     Invoke-Checked $git -C $root tag "v$Version"
     Invoke-Checked $git -C $root push origin "v$Version"
     Invoke-Checked $gh release create "v$Version" $zipFile --repo $repo --title "Lumen Slash $Version" --notes $Notes
+    # one commit with only the zip, replaced every time, so the repository does not grow
+    $blob = & $git -C $root hash-object -w $zipFile
+    $env:GIT_INDEX_FILE = "$root\build\release\dist.index"
+    try {
+        if (Test-Path $env:GIT_INDEX_FILE) { Remove-Item $env:GIT_INDEX_FILE }
+        Invoke-Checked $git -C $root update-index --add --cacheinfo "100644,$blob,$download"
+        $tree = & $git -C $root write-tree
+    } finally { Remove-Item env:GIT_INDEX_FILE }
+    $commit = & $git -C $root commit-tree $tree -m "Lumen Slash $Version"
+    Invoke-Checked $git -C $root push --force origin "${commit}:refs/heads/dist"
     Invoke-Checked $git -C $root push origin main
     "published https://github.com/$repo/releases/tag/v$Version"
 }

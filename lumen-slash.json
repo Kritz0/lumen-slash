@@ -4,7 +4,7 @@
     "version":  "1.0.0",
     "files":  [
                   {
-                      "url":  "https://github.com/Kritz0/lumen-slash/releases/download/v1.0.0/LumenSlash-linux-arm64.zip",
+                      "url":  "https://raw.githubusercontent.com/Kritz0/lumen-slash/dist/LumenSlash-1.0.0-linux-arm64.zip",
                       "sha256":  "464555ed5ec4a80a86dbc3a737383949370bdac427a5ef148ffd2f1954a6a5aa"
                   }
               ],
