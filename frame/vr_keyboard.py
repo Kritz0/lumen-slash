@@ -19,6 +19,7 @@ TABLES = {
 }
 
 APPLICATION_OVERLAY = 2
+IDLE_SECONDS = 20  # without a key the keyboard closes by itself
 KEYBOARD_CLOSED, KEYBOARD_CHAR_INPUT, KEYBOARD_DONE = 1200, 1201, 1202
 EVENT_DATA = 12  # VREvent_t is packed to 4 bytes on Linux
 
@@ -106,7 +107,6 @@ def run(vr, path, parent, place, text):
         raise RuntimeError("create overlay %d" % result)
     trace = []  # shown in the game: the headset has no other way to see what happens here
     try:
-        fn["hide"]()  # a keyboard left open by an earlier helper would block the new one
         # flag 1 = minimal: no text box of its own, every key is sent to us, also backspace
         result = fn["show"](overlay, 0, 0, 1, b"Search", 128, text.encode(), 0)
         if result:
@@ -115,8 +115,9 @@ def run(vr, path, parent, place, text):
             fn["place"](1, (ctypes.c_float * 12)(*place))  # 1 = standing play space
         report(path, "open", text, trace)
         event = ctypes.create_string_buffer(256)
-        until = time.monotonic() + 60  # counted from the last key
-        while time.monotonic() < until and alive(parent):
+        until = time.monotonic() + IDLE_SECONDS  # counted from the last key
+        stop = "%s.stop-%d" % (path, os.getpid())  # the game writes this to close the keyboard
+        while time.monotonic() < until and alive(parent) and not os.path.exists(stop):
             ctypes.memset(event, 0, len(event))
             while fn["poll"](overlay, event, 64):
                 kind = struct.unpack_from("<I", event.raw)[0]
@@ -131,14 +132,17 @@ def run(vr, path, parent, place, text):
                         fn["hide"]()
                         return
                     report(path, "open", text, trace)
-                    until = time.monotonic() + 60
+                    until = time.monotonic() + IDLE_SECONDS
                 elif kind in (KEYBOARD_DONE, KEYBOARD_CLOSED):
                     report(path, "done", text, trace)
                     return
                 ctypes.memset(event, 0, len(event))
             time.sleep(0.05)
-        trace.append("timeout")
-        report(path, "done", text, trace)
+        if os.path.exists(stop):
+            os.remove(stop)
+        else:
+            trace.append("timeout")
+            report(path, "done", text, trace)
         fn["hide"]()
     finally:
         fn["destroy"](overlay)

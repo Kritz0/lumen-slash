@@ -92,6 +92,9 @@ func _ui_event(i: int, pos: Vector2, pressed: bool, is_button: bool) -> void:
 func _update_vr_menu() -> void:
 	var centre := ui_quad.global_position
 	var half_angle := Const.UI_QUAD.x / Const.UI_RADIUS * 0.5
+	if game.keyboard.blocks_menu():
+		_drop_pointers()
+		return
 	for i in 2:
 		var hand_xf := game.player._vr_saber_xf(i)  # point along the blade
 		var o := hand_xf.origin
@@ -132,6 +135,18 @@ func _update_vr_menu() -> void:
 				xr_down[i] = false
 				_ui_event(i, ui_last, false, true)
 			xr_release[i] = false
+
+
+# no pointing and no clicking; a button still held down is let go
+func _drop_pointers() -> void:
+	for i in 2:
+		vr_pointers[i].visible = false
+		ui_hover[i] = Vector2(-1, -1)
+		xr_click[i] = false
+		xr_release[i] = false
+		if xr_down[i]:
+			xr_down[i] = false
+			_ui_event(i, ui_last, false, true)
 
 
 func _ready() -> void:

@@ -75,6 +75,9 @@ func _autotest_dl(meta: Dictionary, err: String) -> void:
 func _on_xr_button(button_name: String, idx: int) -> void:
 	if button_name == "trigger_click":
 		vr_menu.xr_click[idx] = true
+	elif button_name == "by_button" and keyboard.blocks_menu():
+		keyboard._close_vr_keyboard()
+		song_panel.main_msg.text = ""
 	elif (button_name == "menu_button" or button_name == "by_button") and state == Const.State.PLAYING:
 		_set_paused(not paused or resume_in > 0.0)
 

@@ -8,7 +8,8 @@ extends Node
 var kb_target: LineEdit  # the search field the keyboard types into
 var kb_pid := 0  # the helper that shows SteamVR's keyboard, see tools/vr_keyboard.cs
 var kb_wait := 0.0
-var kb_opened := 0  # msec
+var kb_free_at := 0  # msec: the menu takes the pointers again
+var on_headset := OS.get_name() == "Linux"  # tests change this
 var kb_seen := ""  # the helper's latest text, so that it only overwrites the field when it changes
 const KB_RESULT := "user://vr_keyboard.txt"
 
@@ -63,15 +64,10 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 	if field != _kb_field():
 		_close_vr_keyboard()
 	kb_target = field
-	var on_headset := OS.get_name() == "Linux"
 	if (_own_keyboard() and not on_headset) or "--vr-sim" in OS.get_cmdline_user_args():
 		return
 	if kb_pid > 0 and OS.is_process_running(kb_pid):
-		# on the headset SteamVR can hide its keyboard without telling: a new click starts it again
-		if not on_headset or Time.get_ticks_msec() - kb_opened < 2000:
-			return
-		_close_vr_keyboard()
-	kb_opened = Time.get_ticks_msec()
+		return
 	var program := "python3"
 	var args := PackedStringArray()
 	if on_headset:
@@ -132,18 +128,31 @@ func _poll_vr_keyboard(delta: float) -> void:
 			if text != kb_seen:
 				kb_seen = text
 				_kb_set(text)
-		if OS.get_name() == "Linux" and lines.size() > 2 and lines[2] != "" and not status.begins_with("error"):
-			game.song_panel.main_msg.text = "SteamVR keyboard %s [%s]" % [status, lines[2]]
+		if on_headset and lines.size() > 2 and lines[2] != "" and not status.begins_with("error"):
+			game.song_panel.main_msg.text = "SteamVR keyboard %s [%s] - B or Y closes it" % [status, lines[2]]
 	if not running:
 		kb_pid = 0
+		kb_free_at = Time.get_ticks_msec() + 500  # the press on "Done" must not reach the menu
 		if lines.size() < 2:
 			game.song_panel.main_msg.text = "SteamVR keyboard: the helper did not start"
 		if game.song_panel.main_msg.text.begins_with("SteamVR keyboard open"):
 			game.song_panel.main_msg.text = ""
 
 
+# On the headset the game still hears the controllers while SteamVR's keyboard is open: a key press
+# would also click whatever is behind it. So the menu ignores the pointers meanwhile.
+func blocks_menu() -> bool:
+	return on_headset and (kb_pid > 0 or Time.get_ticks_msec() < kb_free_at)
+
+
 func _close_vr_keyboard() -> void:
 	if kb_pid > 0 and OS.is_process_running(kb_pid):
-		OS.kill(kb_pid)
+		if on_headset:  # asked to leave, so that it takes the keyboard with it
+			var stop := FileAccess.open("%s.stop-%d" % [KB_RESULT, kb_pid], FileAccess.WRITE)
+			if stop:
+				stop.close()
+		else:
+			OS.kill(kb_pid)
+		kb_free_at = Time.get_ticks_msec() + 500
 	kb_pid = 0
 

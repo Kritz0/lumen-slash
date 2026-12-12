@@ -359,6 +359,23 @@ func _test_keyboard() -> void:
 	g.keyboard._close_vr_keyboard()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.keyboard.KB_RESULT))
 	say(FileAccess.file_exists("res://tools/vr_keyboard.exe"), "the keyboard helper is there")
+	# on the headset the menu ignores the controllers while SteamVR's keyboard is open
+	g.keyboard.on_headset = true
+	g.keyboard.kb_free_at = 0
+	say(not g.keyboard.blocks_menu(), "headset: the menu takes clicks without a keyboard")
+	var helper := OS.create_process("ping", ["-n", "6", "127.0.0.1"])
+	g.keyboard.kb_pid = helper
+	g.vr_menu.xr_click = [true, true]
+	g.vr_menu._update_vr_menu()
+	say(g.keyboard.blocks_menu() and g.vr_menu.xr_click == [false, false], "headset: no clicks while the keyboard is open")
+	g._on_xr_button("by_button", 0)
+	var stop := "%s.stop-%d" % [g.keyboard.KB_RESULT, helper]
+	say(g.keyboard.kb_pid == 0 and FileAccess.file_exists(stop), "headset: B or Y closes the keyboard")
+	await wait(0.7)
+	say(not g.keyboard.blocks_menu(), "headset: the menu takes clicks again afterwards")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(stop))
+	OS.kill(helper)
+	g.keyboard.on_headset = false
 
 
 func _test_delete() -> void:
