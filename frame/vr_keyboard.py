@@ -1,6 +1,8 @@
 # SteamVR's keyboard on the headset itself (SteamOS), the counterpart of tools/vr_keyboard.cs.
 # The game copies this file to user:// and runs it with the headset's python3.
-# Usage: vr_keyboard.py <result file> <game process id> <12 numbers: where the keyboard stands> <existing text, base64>
+# Usage: vr_keyboard.py <result file> <game process id> <existing text, base64>
+# SteamVR places the keyboard itself: moving it (SetKeyboardTransformAbsolute), as the PC helper does,
+# makes the headset close it again at once.
 # Result file: line 1 = open | done | error: <why>, line 2 = the text, base64, line 3 = what SteamVR sent last.
 import base64
 import ctypes
@@ -11,11 +13,11 @@ import sys
 import time
 
 # IVROverlay function tables (openvr_capi.h): position of the entries in the versions of the interface
-ENTRIES = ("create", "destroy", "poll", "show", "hide", "place")
+ENTRIES = ("create", "destroy", "poll", "show", "hide")
 TABLES = {
-    "IVROverlay_029": (1, 3, 49, 77, 79, 80),
-    "IVROverlay_028": (1, 3, 48, 75, 77, 78),
-    "IVROverlay_027": (1, 2, 46, 73, 75, 76),
+    "IVROverlay_029": (1, 3, 49, 77, 79),
+    "IVROverlay_028": (1, 3, 48, 75, 77),
+    "IVROverlay_027": (1, 2, 46, 73, 75),
 }
 
 APPLICATION_OVERLAY = 2
@@ -68,7 +70,6 @@ def overlay_functions(vr):
             (ctypes.c_bool, handle, ctypes.c_void_p, u32),
             (i32, handle, i32, i32, u32, text, u32, text, ctypes.c_uint64),
             (None,),
-            (None, i32, ctypes.POINTER(ctypes.c_float)),
         )
         return {name: ctypes.CFUNCTYPE(*kind)(pointers[at]) for name, kind, at in zip(ENTRIES, kinds, positions)}
     raise RuntimeError("no IVROverlay interface")
@@ -98,7 +99,7 @@ def alive(pid):
     return True
 
 
-def run(vr, path, parent, place, text):
+def run(vr, path, parent, text):
     fn = overlay_functions(vr)
     overlay = ctypes.c_uint64(0)
     key = ("lumenslash.keyboard.%d" % os.getpid()).encode()
@@ -112,8 +113,6 @@ def run(vr, path, parent, place, text):
         result = fn["show"](overlay, 0, 0, 1 | 2, b"Search", 128, text.encode(), 0)
         if result:
             raise RuntimeError("show keyboard %d" % result)
-        if place:
-            fn["place"](1, (ctypes.c_float * 12)(*place))  # 1 = standing play space
         report(path, "open", text, trace)
         event = ctypes.create_string_buffer(256)
         until = time.monotonic() + IDLE_SECONDS  # counted from the last key
@@ -153,15 +152,14 @@ def main(args):
     path = args[0]
     try:
         parent = int(args[1])
-        place = [float(n) for n in args[2].split(",")] if len(args) > 2 else []
-        text = base64.b64decode(args[3]).decode() if len(args) > 3 else ""
+        text = base64.b64decode(args[2]).decode() if len(args) > 2 else ""
         vr = load()
         error = ctypes.c_int(0)
         vr.VR_InitInternal(ctypes.byref(error), APPLICATION_OVERLAY)
         if error.value:
             raise RuntimeError("SteamVR init %d" % error.value)
         try:
-            run(vr, path, parent, place if len(place) == 12 else [], text)
+            run(vr, path, parent, text)
         finally:
             vr.VR_ShutdownInternal()
     except Exception as e:

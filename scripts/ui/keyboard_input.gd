@@ -77,13 +77,15 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 		if not FileAccess.file_exists(program):
 			return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KB_RESULT))
-	var spot := _keyboard_spot()
-	var numbers := PackedStringArray()
-	for row in 3:  # row by row: the three axes, then the position
-		for value in [spot.basis.x[row], spot.basis.y[row], spot.basis.z[row], spot.origin[row]]:
-			numbers.append("%.4f" % value)
-	args.append_array([ProjectSettings.globalize_path(KB_RESULT), str(OS.get_process_id()),
-		",".join(numbers), Marshalls.utf8_to_base64(field.text)])
+	args.append_array([ProjectSettings.globalize_path(KB_RESULT), str(OS.get_process_id())])
+	if not on_headset:  # the headset's SteamVR closes a keyboard that is moved
+		var spot := _keyboard_spot()
+		var numbers := PackedStringArray()
+		for row in 3:  # row by row: the three axes, then the position
+			for value in [spot.basis.x[row], spot.basis.y[row], spot.basis.z[row], spot.origin[row]]:
+				numbers.append("%.4f" % value)
+		args.append(",".join(numbers))
+	args.append(Marshalls.utf8_to_base64(field.text))
 	kb_seen = field.text
 	kb_pid = OS.create_process(program, args)
 	game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\"" if kb_pid > 0 \
