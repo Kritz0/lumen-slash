@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hqnrr"]
+[ext_resource type="Material" path="res://assets/materials/energy_bar.tres" id="2_bo48s"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8qguk"]
+size = Vector3(1, 0.06, 0.02)
+
+[node name="Hud" type="Node3D" unique_id=1759392949]
+script = ExtResource("1_hqnrr")
+
+[node name="Combo" type="Label3D" parent="." unique_id=1631119445]
+transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -3.1, 2.1, -7)
+pixel_size = 0.012
+font_size = 64
+outline_size = 8
+
+[node name="Score" type="Label3D" parent="." unique_id=1452336743]
+transform = Transform3D(0.95105654, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.95105654, 3.1, 2.1, -7)
+pixel_size = 0.012
+font_size = 64
+outline_size = 8
+
+[node name="Energy" type="MeshInstance3D" parent="." unique_id=1630589865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -7)
+visible = false
+material_override = ExtResource("2_bo48s")
+mesh = SubResource("BoxMesh_8qguk")
+
+[node name="Countdown" type="Label3D" parent="." unique_id=190177232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -2.2)
+visible = false
+pixel_size = 0.004
+no_depth_test = true
+font_size = 160
+outline_size = 24

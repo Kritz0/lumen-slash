@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/runway.gdshader" id="1_dgu6w"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_dgu6w")
+shader_parameter/size = Vector2(2.79, 150)
+shader_parameter/flash_col = null
+shader_parameter/flash = null

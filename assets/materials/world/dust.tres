@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/dust.gdshader" id="1_7yeos"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7yeos")
+shader_parameter/tint = null
+shader_parameter/offset = null
+shader_parameter/depth = null

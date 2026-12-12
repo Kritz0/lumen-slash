@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/saber.gd" id="1_g6van"]
+[ext_resource type="Material" path="res://assets/materials/saber_blade_left.tres" id="2_gm3ct"]
+[ext_resource type="Material" path="res://assets/materials/saber_guard_left.tres" id="3_ntgf0"]
+[ext_resource type="Material" path="res://assets/materials/saber_handle.tres" id="4_whckf"]
+[ext_resource type="Material" path="res://assets/materials/saber_core.tres" id="5_oiebe"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_e2dks"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6ndx1"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_g03tj"]
+top_radius = 0.005
+bottom_radius = 0.005
+height = 1.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_v4pbc"]
+inner_radius = 0.018
+outer_radius = 0.03
+
+[node name="Saber" type="Node3D" unique_id=1959710709]
+script = ExtResource("1_g6van")
+blade_material = ExtResource("2_gm3ct")
+guard_material = ExtResource("3_ntgf0")
+
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=1570326900]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+material_override = ExtResource("4_whckf")
+mesh = SubResource("CylinderMesh_e2dks")
+
+[node name="Blade" type="MeshInstance3D" parent="." unique_id=1321659498]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.57)
+material_override = ExtResource("2_gm3ct")
+mesh = SubResource("CylinderMesh_6ndx1")
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=990600759]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.57)
+material_override = ExtResource("5_oiebe")
+mesh = SubResource("CylinderMesh_g03tj")
+
+[node name="Guard" type="MeshInstance3D" parent="." unique_id=523582662]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.07)
+material_override = ExtResource("3_ntgf0")
+mesh = SubResource("TorusMesh_v4pbc")

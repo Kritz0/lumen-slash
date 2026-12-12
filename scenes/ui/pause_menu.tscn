@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_2rlsb"]
+[ext_resource type="StyleBox" path="res://assets/ui/panel.tres" id="2_coo1x"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_idle.tres" id="3_2jkta"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_lit.tres" id="4_ht4ye"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_idle.tres" id="5_7yca1"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_lit.tres" id="6_lrbnh"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4db3ff_idle.tres" id="7_6qnem"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4db3ff_lit.tres" id="8_ynwdf"]
+
+[node name="Pause" type="CenterContainer" unique_id=11109340]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_2rlsb")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1698126957]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_coo1x")
+
+[node name="Box" type="VBoxContainer" parent="Panel" unique_id=2105063658]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Box" unique_id=1678204308]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Panel/Box" unique_id=9672867]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("3_2jkta")
+theme_override_styles/pressed = ExtResource("4_ht4ye")
+theme_override_styles/hover = ExtResource("4_ht4ye")
+theme_override_styles/focus = ExtResource("3_2jkta")
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Panel/Box" unique_id=1278286886]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("5_7yca1")
+theme_override_styles/pressed = ExtResource("6_lrbnh")
+theme_override_styles/hover = ExtResource("6_lrbnh")
+theme_override_styles/focus = ExtResource("5_7yca1")
+text = "Restart"
+
+[node name="PauseBack" type="Button" parent="Panel/Box" unique_id=149685911]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("7_6qnem")
+theme_override_styles/pressed = ExtResource("8_ynwdf")
+theme_override_styles/hover = ExtResource("8_ynwdf")
+theme_override_styles/focus = ExtResource("7_6qnem")
+text = "Back to menu"

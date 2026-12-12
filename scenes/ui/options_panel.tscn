@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBox" path="res://assets/ui/panel.tres" id="1_rqlh5"]
+[ext_resource type="Script" path="res://scripts/ui/options_panel.gd" id="2_6t7ex"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_8099cc_idle.tres" id="3_2aaqa"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_8099cc_lit.tres" id="4_3j3rb"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_80cc99_idle.tres" id="5_rigop"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_80cc99_lit.tres" id="6_6u8ta"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_b399e6_idle.tres" id="7_vsh4c"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_b399e6_lit.tres" id="8_0a8yb"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_9999b3_idle.tres" id="9_niag4"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_9999b3_lit.tres" id="10_c6fx1"]
+
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff7366_idle.tres" id="11_bomb"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff7366_lit.tres" id="12_bomb"]
+
+[ext_resource type="Script" path="res://scripts/ui/update_button.gd" id="13_upd"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4dccb3_idle.tres" id="14_upd"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4dccb3_lit.tres" id="15_upd"]
+
+[node name="OptionsPanel" type="PanelContainer" unique_id=391487728]
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("1_rqlh5")
+script = ExtResource("2_6t7ex")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=1035407295]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Box" unique_id=738803100]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "OPTIONS"
+
+[node name="MusicRow" type="HBoxContainer" parent="Box" unique_id=982502347]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/MusicRow" unique_id=623960716]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Music volume"
+
+[node name="MusicSlider" type="HSlider" parent="Box/MusicRow" unique_id=284866892]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="MusicValue" type="Label" parent="Box/MusicRow" unique_id=884320150]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="AnyColor" type="Button" parent="Box" unique_id=201020937]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("3_2aaqa")
+theme_override_styles/pressed = ExtResource("4_3j3rb")
+theme_override_styles/hover = ExtResource("4_3j3rb")
+theme_override_styles/focus = ExtResource("3_2aaqa")
+text = "Any color: off"
+
+[node name="EffectsRow" type="HBoxContainer" parent="Box" unique_id=2050132046]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/EffectsRow" unique_id=2044133789]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Effects"
+
+[node name="EffectsSlider" type="HSlider" parent="Box/EffectsRow" unique_id=1867842471]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="EffectsValue" type="Label" parent="Box/EffectsRow" unique_id=1249489885]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="VibrationRow" type="HBoxContainer" parent="Box" unique_id=490124836]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/VibrationRow" unique_id=1382269847]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Vibration"
+
+[node name="VibrationSlider" type="HSlider" parent="Box/VibrationRow" unique_id=281793867]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="VibrationValue" type="Label" parent="Box/VibrationRow" unique_id=1331037582]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="LightsRow" type="HBoxContainer" parent="Box" unique_id=1906920662]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/LightsRow" unique_id=723019921]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Light effects"
+
+[node name="LightsSlider" type="HSlider" parent="Box/LightsRow" unique_id=796819126]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="LightsValue" type="Label" parent="Box/LightsRow" unique_id=2015705360]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="OffsetRow" type="HBoxContainer" parent="Box" unique_id=1556625260]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/OffsetRow" unique_id=1538652114]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Audio offset"
+
+[node name="OffsetSlider" type="HSlider" parent="Box/OffsetRow" unique_id=612697844]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+min_value = -300.0
+max_value = 300.0
+step = 10.0
+
+[node name="OffsetValue" type="Label" parent="Box/OffsetRow" unique_id=942697116]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "+0 ms"
+horizontal_alignment = 2
+
+[node name="SpeedRow" type="HBoxContainer" parent="Box" unique_id=1948184085]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/SpeedRow" unique_id=1303189711]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Practice speed"
+
+[node name="SpeedSlider" type="HSlider" parent="Box/SpeedRow" unique_id=1265728046]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+min_value = 0.5
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SpeedValue" type="Label" parent="Box/SpeedRow" unique_id=2020978478]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="NoFail" type="Button" parent="Box" unique_id=2116275704]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("5_rigop")
+theme_override_styles/pressed = ExtResource("6_6u8ta")
+theme_override_styles/hover = ExtResource("6_6u8ta")
+theme_override_styles/focus = ExtResource("5_rigop")
+text = "No fail: off"
+
+[node name="BombFail" type="Button" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("11_bomb")
+theme_override_styles/pressed = ExtResource("12_bomb")
+theme_override_styles/hover = ExtResource("12_bomb")
+theme_override_styles/focus = ExtResource("11_bomb")
+text = "Bomb ends song: on"
+
+[node name="Decor" type="Button" parent="Box" unique_id=1689116228]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("7_vsh4c")
+theme_override_styles/pressed = ExtResource("8_0a8yb")
+theme_override_styles/hover = ExtResource("8_0a8yb")
+theme_override_styles/focus = ExtResource("7_vsh4c")
+text = "Decor & particles: on"
+
+[node name="Gap" type="Control" parent="Box" unique_id=1023083760]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Update" type="Button" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("14_upd")
+theme_override_styles/pressed = ExtResource("15_upd")
+theme_override_styles/hover = ExtResource("15_upd")
+theme_override_styles/focus = ExtResource("14_upd")
+text = "Version 1.0.0"
+script = ExtResource("13_upd")
+
+[node name="Quit" type="Button" parent="Box" unique_id=1104405133]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("9_niag4")
+theme_override_styles/pressed = ExtResource("10_c6fx1")
+theme_override_styles/hover = ExtResource("10_c6fx1")
+theme_override_styles/focus = ExtResource("9_niag4")
+text = "Quit"

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/bomb.tres" id="1_4jaka"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_m2qqx"]
+radius = 0.22
+height = 0.44
+
+[node name="Bomb" type="Node3D" unique_id=447394282]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=577988409]
+material_override = ExtResource("1_4jaka")
+mesh = SubResource("SphereMesh_m2qqx")
+
+[node name="Mark" type="MeshInstance3D" parent="." unique_id=1631526612]

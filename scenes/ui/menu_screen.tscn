@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_screen.gd" id="1_4i0jc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_panel.tscn" id="2_fa5we"]
+[ext_resource type="PackedScene" path="res://scenes/ui/song_panel.tscn" id="3_qgb1u"]
+[ext_resource type="PackedScene" path="res://scenes/ui/highscore_panel.tscn" id="4_qfscq"]
+[ext_resource type="PackedScene" path="res://scenes/ui/beat_saver_panel.tscn" id="5_15knn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_514wy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="7_o31ch"]
+
+[node name="Menu" type="CanvasLayer" unique_id=794621419]
+script = ExtResource("1_4i0jc")
+
+[node name="Flash" type="ColorRect" parent="." unique_id=1930396301]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0, 0, 0)
+
+[node name="EnergyBack" type="ColorRect" parent="." unique_id=1169049074]
+visible = false
+offset_left = 440.0
+offset_top = 16.0
+offset_right = 840.0
+offset_bottom = 24.0
+color = Color(1, 1, 1, 0.12)
+
+[node name="EnergyBar" type="ColorRect" parent="." unique_id=276574181]
+visible = false
+offset_left = 440.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 24.0
+color = Color(0.4, 1, 0.5, 0.9)
+
+[node name="Accuracy" type="Label" parent="." unique_id=969831519]
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 20.0
+offset_bottom = 12.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1714015475]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0.01, 0.04, 0.96)
+
+[node name="Main" type="Control" parent="." unique_id=162389910]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Main" unique_id=278860085]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 1843.0
+offset_bottom = 959.16974
+scale = Vector2(0.9504087, 0.9504087)
+theme_override_constants/separation = 14
+
+[node name="OptionsPanel" parent="Main/Row" unique_id=391487728 instance=ExtResource("2_fa5we")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SongPanel" parent="Main/Row" unique_id=2090079980 instance=ExtResource("3_qgb1u")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HighscorePanel" parent="Main/Row" unique_id=168217699 instance=ExtResource("4_qfscq")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BeatSaverPanel" parent="Main/Row" unique_id=1800964759 instance=ExtResource("5_15knn")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Pause" parent="." unique_id=11109340 instance=ExtResource("6_514wy")]
+visible = false
+
+[node name="Result" parent="." unique_id=366274738 instance=ExtResource("7_o31ch")]
+visible = false

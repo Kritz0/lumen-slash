@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/note_left.tres" id="1_lqipp"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/note_cube.res" id="2_70qft"]
+[ext_resource type="Material" path="res://assets/materials/note_arrow.tres" id="3_nd85o"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_6udnc"]
+size = Vector3(0.34, 0.13, 0.012)
+
+[node name="NoteArrow" type="Node3D" unique_id=697501170]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=558210868]
+material_override = ExtResource("1_lqipp")
+mesh = ExtResource("2_70qft")
+
+[node name="Mark" type="MeshInstance3D" parent="." unique_id=1244364844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.255)
+material_override = ExtResource("3_nd85o")
+mesh = SubResource("PrismMesh_6udnc")

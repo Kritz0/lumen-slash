@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBox" path="res://assets/ui/panel.tres" id="1_fjoho"]
+[ext_resource type="Script" path="res://scripts/ui/highscore_panel.gd" id="2_l1bu4"]
+
+[node name="HighscorePanel" type="PanelContainer" unique_id=168217699]
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("1_fjoho")
+script = ExtResource("2_l1bu4")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=479026010]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Box" unique_id=1929687790]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 28
+text = "HIGHSCORES"
+
+[node name="Scores" type="Label" parent="Box" unique_id=634502525]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24

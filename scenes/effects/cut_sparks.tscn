@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1nw43"]
+size = Vector3(0.006, 0.42, 0.006)
+
+[node name="CutSparks" type="CPUParticles3D" unique_id=872375990]
+emitting = false
+amount = 55
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("BoxMesh_1nw43")
+particle_flag_align_y = true
+spread = 70.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 12.0
+scale_amount_min = 0.4

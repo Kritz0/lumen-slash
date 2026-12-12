@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/saber.tscn" id="1_lvxji"]
+[ext_resource type="Script" path="res://scripts/player/player_rig.gd" id="1_p47bc"]
+[ext_resource type="Material" path="res://assets/materials/saber_blade_right.tres" id="2_p47bc"]
+[ext_resource type="Material" path="res://assets/materials/saber_guard_right.tres" id="3_75vfm"]
+[ext_resource type="Material" path="res://assets/materials/saber_trail.tres" id="4_0owmy"]
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_qek5x"]
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_5gtgg"]
+
+[node name="Player" type="XROrigin3D" unique_id=1707401587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+script = ExtResource("1_p47bc")
+
+[node name="XRCamera3D" type="XRCamera3D" parent="." unique_id=906513898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="LeftHand" type="XRController3D" parent="." unique_id=1693991677]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, -0.3, 1.15, -0.35)
+tracker = &"left_hand"
+
+[node name="RightHand" type="XRController3D" parent="." unique_id=2138080790]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0.3, 1.15, -0.35)
+tracker = &"right_hand"
+
+[node name="SaberLeft" parent="." unique_id=1959710709 instance=ExtResource("1_lvxji")]
+top_level = true
+visible = false
+
+[node name="SaberRight" parent="." unique_id=303005778 instance=ExtResource("1_lvxji")]
+top_level = true
+visible = false
+blade_material = ExtResource("2_p47bc")
+guard_material = ExtResource("3_75vfm")
+
+[node name="TrailLeft" type="MeshInstance3D" parent="." unique_id=265232992]
+top_level = true
+material_override = ExtResource("4_0owmy")
+mesh = SubResource("ImmediateMesh_qek5x")
+
+[node name="TrailRight" type="MeshInstance3D" parent="." unique_id=1243337751]
+top_level = true
+material_override = ExtResource("4_0owmy")
+mesh = SubResource("ImmediateMesh_5gtgg")

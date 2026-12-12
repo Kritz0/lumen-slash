@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/note_left.tres" id="1_u21tc"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/note_cube.res" id="2_7g8ge"]
+[ext_resource type="Material" path="res://assets/materials/note_dot.tres" id="3_32iwo"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_2kkhy"]
+radius = 0.075
+height = 0.15
+
+[node name="NoteDot" type="Node3D" unique_id=1055261516]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1135829389]
+material_override = ExtResource("1_u21tc")
+mesh = ExtResource("2_7g8ge")
+
+[node name="Mark" type="MeshInstance3D" parent="." unique_id=1547893667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.255)
+material_override = ExtResource("3_32iwo")
+mesh = SubResource("SphereMesh_2kkhy")

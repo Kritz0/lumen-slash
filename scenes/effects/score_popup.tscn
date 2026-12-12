@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="ScorePopup" type="Label3D" unique_id=1581810708]
+text = "100"
+font_size = 48
+outline_size = 6

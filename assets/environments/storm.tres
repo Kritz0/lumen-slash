@@ -1,0 +1,26 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/storm_sky.gdshader" id="1_kh68q"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_334xn"]
+shader = ExtResource("1_kh68q")
+shader_parameter/dark_col = null
+shader_parameter/light_col = null
+shader_parameter/haze_col = null
+
+[sub_resource type="Sky" id="Sky_pitlf"]
+sky_material = SubResource("ShaderMaterial_334xn")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_pitlf")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+fog_enabled = true
+fog_light_color = Color(0.2, 0.45, 0.43, 1)
+fog_density = 0.004
+fog_sky_affect = 0.15

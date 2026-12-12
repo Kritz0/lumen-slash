@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/note_left.tres" id="1_7613k"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/chain_link.res" id="2_mu3oi"]
+[ext_resource type="Material" path="res://assets/materials/note_arrow.tres" id="3_nxhgv"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_2uqwc"]
+radius = 0.04
+height = 0.08
+
+[node name="ChainLink" type="Node3D" unique_id=1215509904]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=94095932]
+material_override = ExtResource("1_7613k")
+mesh = ExtResource("2_mu3oi")
+
+[node name="Mark" type="MeshInstance3D" parent="." unique_id=1637349393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.19)
+material_override = ExtResource("3_nxhgv")
+mesh = SubResource("SphereMesh_2uqwc")

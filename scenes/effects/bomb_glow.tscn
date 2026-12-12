@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_myxyp"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 0.9)
+
+[sub_resource type="SphereMesh" id="SphereMesh_dq0lo"]
+radius = 0.22
+height = 0.44
+
+[node name="BombGlow" type="MeshInstance3D" unique_id=293212333]
+material_override = SubResource("StandardMaterial3D_myxyp")
+mesh = SubResource("SphereMesh_dq0lo")

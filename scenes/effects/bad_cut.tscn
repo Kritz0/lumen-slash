@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yu3jp"]
+albedo_color = Color(0.5, 0.5, 0.55, 1)
+emission_enabled = true
+emission = Color(0.5, 0.5, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aov82"]
+size = Vector3(0.03, 0.03, 0.03)
+
+[node name="BadCut" type="CPUParticles3D" unique_id=2018115386]
+material_override = SubResource("StandardMaterial3D_yu3jp")
+emitting = false
+amount = 10
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("BoxMesh_aov82")
+spread = 180.0
+initial_velocity_min = 1.0
+initial_velocity_max = 3.0

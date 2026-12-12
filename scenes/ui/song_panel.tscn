@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBox" path="res://assets/ui/panel.tres" id="1_wpay7"]
+[ext_resource type="Script" path="res://scripts/ui/song_panel.gd" id="2_d0eki"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff7366_idle.tres" id="3_t8rle"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff7366_lit.tres" id="4_6ob05"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_idle.tres" id="5_kx5ph"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_lit.tres" id="6_8t6d7"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4db3ff_idle.tres" id="7_b3pid"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4db3ff_lit.tres" id="8_njtu3"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_idle.tres" id="9_g3hu0"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_lit.tres" id="10_00vax"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff4d4d_idle.tres" id="11_7hxw8"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ff4d4d_lit.tres" id="12_em1cu"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_cc4dff_idle.tres" id="13_ypbfh"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_cc4dff_lit.tres" id="14_admu1"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_99b3e6_idle.tres" id="15_vndwi"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_99b3e6_lit.tres" id="16_myupm"]
+
+[node name="SongPanel" type="PanelContainer" unique_id=2090079980]
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("1_wpay7")
+script = ExtResource("2_d0eki")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=429903209]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Box" unique_id=1835688247]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.9, 1)
+theme_override_colors/font_outline_color = Color(1, 0.1, 0.3, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 60
+text = "LUMEN"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Box" unique_id=603082430]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.5, 1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "SLASH"
+horizontal_alignment = 1
+
+[node name="Clock" type="Label" parent="Box" unique_id=52555310]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "12:00"
+horizontal_alignment = 1
+
+[node name="Header" type="HBoxContainer" parent="Box" unique_id=955146260]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Cover" type="TextureRect" parent="Box/Header" unique_id=1823804878]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SongInfo" type="Label" parent="Box/Header" unique_id=1121904000]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "No song yet  -  download one on the right"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Message" type="Label" parent="Box" unique_id=887363060]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.4, 1)
+horizontal_alignment = 1
+
+[node name="FindRow" type="HBoxContainer" parent="Box" unique_id=56738770]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SongSearch" type="LineEdit" parent="Box/FindRow" unique_id=1275769455]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+placeholder_text = "Search songs ..."
+clear_button_enabled = true
+
+[node name="Delete" type="Button" parent="Box/FindRow" unique_id=254589361]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = ExtResource("3_t8rle")
+theme_override_styles/pressed = ExtResource("4_6ob05")
+theme_override_styles/hover = ExtResource("4_6ob05")
+theme_override_styles/focus = ExtResource("3_t8rle")
+text = "Delete"
+
+[node name="SongList" type="ItemList" parent="Box" unique_id=1491002010]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 120)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+allow_reselect = true
+fixed_icon_size = Vector2i(30, 30)
+
+[node name="Difficulties" type="HBoxContainer" parent="Box" unique_id=78874480]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Easy" type="Button" parent="Box/Difficulties" unique_id=270593042]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_kx5ph")
+theme_override_styles/pressed = ExtResource("6_8t6d7")
+theme_override_styles/hover = ExtResource("6_8t6d7")
+theme_override_styles/focus = ExtResource("5_kx5ph")
+disabled = true
+text = "Easy"
+
+[node name="Normal" type="Button" parent="Box/Difficulties" unique_id=294939253]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("7_b3pid")
+theme_override_styles/pressed = ExtResource("8_njtu3")
+theme_override_styles/hover = ExtResource("8_njtu3")
+theme_override_styles/focus = ExtResource("7_b3pid")
+disabled = true
+text = "Normal"
+
+[node name="Hard" type="Button" parent="Box/Difficulties" unique_id=1304232775]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("9_g3hu0")
+theme_override_styles/pressed = ExtResource("10_00vax")
+theme_override_styles/hover = ExtResource("10_00vax")
+theme_override_styles/focus = ExtResource("9_g3hu0")
+disabled = true
+text = "Hard"
+
+[node name="Expert" type="Button" parent="Box/Difficulties" unique_id=1942317860]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("11_7hxw8")
+theme_override_styles/pressed = ExtResource("12_em1cu")
+theme_override_styles/hover = ExtResource("12_em1cu")
+theme_override_styles/focus = ExtResource("11_7hxw8")
+disabled = true
+text = "Expert"
+
+[node name="ExpertPlus" type="Button" parent="Box/Difficulties" unique_id=488335366]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("13_ypbfh")
+theme_override_styles/pressed = ExtResource("14_admu1")
+theme_override_styles/hover = ExtResource("14_admu1")
+theme_override_styles/focus = ExtResource("13_ypbfh")
+disabled = true
+text = "Expert+"
+
+[node name="ModePick" type="Button" parent="Box" unique_id=1382419324]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = ExtResource("15_vndwi")
+theme_override_styles/pressed = ExtResource("16_myupm")
+theme_override_styles/hover = ExtResource("16_myupm")
+theme_override_styles/focus = ExtResource("15_vndwi")
+text = "Mode: Standard"
+
+[node name="DifficultyInfo" type="Label" parent="Box" unique_id=1091932778]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3

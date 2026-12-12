@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_og1vs"]
+[ext_resource type="Script" path="res://scripts/library/song_library.gd" id="2_2wyq8"]
+[ext_resource type="Script" path="res://scripts/chart/timing.gd" id="3_vxglm"]
+[ext_resource type="Script" path="res://scripts/chart/song_selection.gd" id="4_2f3dj"]
+[ext_resource type="Script" path="res://scripts/chart/chart.gd" id="5_yq6so"]
+[ext_resource type="Script" path="res://scripts/gameplay/score_keeper.gd" id="6_fv21b"]
+[ext_resource type="Script" path="res://scripts/gameplay/mod_motion.gd" id="7_tel4y"]
+[ext_resource type="Script" path="res://scripts/gameplay/telemetry.gd" id="8_qkpxi"]
+[ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="9_5q0nq"]
+[ext_resource type="Script" path="res://scripts/world/light_show.gd" id="10_dgi5k"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="11_j8jky"]
+[ext_resource type="Script" path="res://scripts/gameplay/playfield.gd" id="12_kmb1v"]
+[ext_resource type="PackedScene" path="res://scenes/notes/note_arrow.tscn" id="13_fuf3a"]
+[ext_resource type="PackedScene" path="res://scenes/notes/note_dot.tscn" id="14_pibwh"]
+[ext_resource type="PackedScene" path="res://scenes/notes/bomb.tscn" id="15_c6pm6"]
+[ext_resource type="PackedScene" path="res://scenes/notes/chain_link.tscn" id="16_5he1u"]
+[ext_resource type="Material" path="res://assets/materials/note_left.tres" id="17_5poiv"]
+[ext_resource type="Material" path="res://assets/materials/note_right.tres" id="18_2cjbq"]
+[ext_resource type="Material" path="res://assets/materials/bomb.tres" id="19_chjal"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/note_cube.res" id="20_cjqg0"]
+[ext_resource type="Script" path="res://scripts/effects/effects.gd" id="21_vchkt"]
+[ext_resource type="PackedScene" path="res://scenes/audio/game_audio.tscn" id="22_txyw0"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="23_vc5cj"]
+[ext_resource type="Script" path="res://scripts/ui/keyboard_input.gd" id="24_nvyfr"]
+[ext_resource type="PackedScene" path="res://scenes/ui/vr_menu.tscn" id="25_ty1g6"]
+
+[node name="Main" type="Node3D" unique_id=1919704694]
+script = ExtResource("1_og1vs")
+
+[node name="Library" type="Node" parent="." unique_id=656451607]
+script = ExtResource("2_2wyq8")
+
+[node name="Timing" type="Node" parent="." unique_id=457002598]
+script = ExtResource("3_vxglm")
+
+[node name="Song" type="Node" parent="." unique_id=477468179]
+script = ExtResource("4_2f3dj")
+
+[node name="Chart" type="Node" parent="." unique_id=1521422316]
+script = ExtResource("5_yq6so")
+
+[node name="Score" type="Node" parent="." unique_id=1912862996]
+script = ExtResource("6_fv21b")
+
+[node name="ModMotion" type="Node" parent="." unique_id=61783812]
+script = ExtResource("7_tel4y")
+
+[node name="Telemetry" type="Node" parent="." unique_id=921855074]
+script = ExtResource("8_qkpxi")
+
+[node name="World" parent="." unique_id=1507211879 instance=ExtResource("9_5q0nq")]
+
+[node name="LightShow" type="Node3D" parent="." unique_id=1156032662]
+script = ExtResource("10_dgi5k")
+
+[node name="Player" parent="." unique_id=1707401587 instance=ExtResource("11_j8jky")]
+
+[node name="Playfield" type="Node3D" parent="." unique_id=957328136]
+script = ExtResource("12_kmb1v")
+note_scene = ExtResource("13_fuf3a")
+dot_note_scene = ExtResource("14_pibwh")
+bomb_scene = ExtResource("15_c6pm6")
+chain_link_scene = ExtResource("16_5he1u")
+mats = Array[ShaderMaterial]([ExtResource("17_5poiv"), ExtResource("18_2cjbq")])
+bomb_mat = ExtResource("19_chjal")
+cube_mesh = ExtResource("20_cjqg0")
+
+[node name="Effects" type="Node3D" parent="." unique_id=1463487821]
+script = ExtResource("21_vchkt")
+
+[node name="Audio" parent="." unique_id=648017608 instance=ExtResource("22_txyw0")]
+
+[node name="Hud" parent="." unique_id=1759392949 instance=ExtResource("23_vc5cj")]
+
+[node name="Keyboard" type="Node" parent="." unique_id=839744668]
+script = ExtResource("24_nvyfr")
+
+[node name="VrMenu" parent="." unique_id=1208501305 instance=ExtResource("25_ty1g6")]

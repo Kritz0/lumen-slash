@@ -1,0 +1,268 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBox" path="res://assets/ui/panel.tres" id="1_daobe"]
+[ext_resource type="Script" path="res://scripts/ui/beatsaver_panel.gd" id="2_cnw2j"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4dccb3_idle.tres" id="3_mxct8"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4dccb3_lit.tres" id="4_q6tkh"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_8099cc_idle.tres" id="5_dldsn"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_8099cc_lit.tres" id="6_d8cwb"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_9980e6_idle.tres" id="7_j5hso"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_9980e6_lit.tres" id="8_jovjq"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_idle.tres" id="9_s4tmy"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_4de680_lit.tres" id="10_ua6uy"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_idle.tres" id="11_rlgju"]
+[ext_resource type="StyleBox" path="res://assets/ui/button_ffbf40_lit.tres" id="12_vk887"]
+
+[node name="BeatSaverPanel" type="PanelContainer" unique_id=1800964759]
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("1_daobe")
+script = ExtResource("2_cnw2j")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=1565011022]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Box" unique_id=2114340332]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 0.85, 1)
+theme_override_font_sizes/font_size = 28
+text = "BEATSAVER"
+
+[node name="SearchRow" type="HBoxContainer" parent="Box" unique_id=706267938]
+layout_mode = 2
+
+[node name="Search" type="LineEdit" parent="Box/SearchRow" unique_id=913501357]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+placeholder_text = "Search ..."
+
+[node name="Sort" type="OptionButton" parent="Box/SearchRow" unique_id=1634420704]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+selected = 0
+item_count = 4
+popup/item_0/text = "Relevance"
+popup/item_0/id = 0
+popup/item_1/text = "Latest"
+popup/item_1/id = 1
+popup/item_2/text = "Rating"
+popup/item_2/id = 2
+popup/item_3/text = "Curated"
+popup/item_3/id = 3
+
+[node name="SearchButton" type="Button" parent="Box/SearchRow" unique_id=368987668]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = ExtResource("3_mxct8")
+theme_override_styles/pressed = ExtResource("4_q6tkh")
+theme_override_styles/hover = ExtResource("4_q6tkh")
+theme_override_styles/focus = ExtResource("3_mxct8")
+text = "Search"
+
+[node name="Filters" type="HBoxContainer" parent="Box" unique_id=181189722]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Length" type="Button" parent="Box/Filters" unique_id=267641135]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("5_dldsn")
+theme_override_styles/pressed = ExtResource("6_d8cwb")
+theme_override_styles/hover = ExtResource("6_d8cwb")
+theme_override_styles/focus = ExtResource("5_dldsn")
+text = "any length"
+
+[node name="Speed" type="Button" parent="Box/Filters" unique_id=1615621641]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("5_dldsn")
+theme_override_styles/pressed = ExtResource("6_d8cwb")
+theme_override_styles/hover = ExtResource("6_d8cwb")
+theme_override_styles/focus = ExtResource("5_dldsn")
+text = "any speed"
+
+[node name="Playlists" type="Button" parent="Box/Filters" unique_id=824007123]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("7_j5hso")
+theme_override_styles/pressed = ExtResource("8_jovjq")
+theme_override_styles/hover = ExtResource("8_jovjq")
+theme_override_styles/focus = ExtResource("7_j5hso")
+text = "Playlists"
+
+[node name="MoreFilters" type="HBoxContainer" parent="Box" unique_id=977133061]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Tag" type="Button" parent="Box/MoreFilters" unique_id=569504815]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("5_dldsn")
+theme_override_styles/pressed = ExtResource("6_d8cwb")
+theme_override_styles/hover = ExtResource("6_d8cwb")
+theme_override_styles/focus = ExtResource("5_dldsn")
+text = "any tag"
+
+[node name="Date" type="Button" parent="Box/MoreFilters" unique_id=1059670417]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("5_dldsn")
+theme_override_styles/pressed = ExtResource("6_d8cwb")
+theme_override_styles/hover = ExtResource("6_d8cwb")
+theme_override_styles/focus = ExtResource("5_dldsn")
+text = "any date"
+
+[node name="Rank" type="Button" parent="Box/MoreFilters" unique_id=469411709]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("5_dldsn")
+theme_override_styles/pressed = ExtResource("6_d8cwb")
+theme_override_styles/hover = ExtResource("6_d8cwb")
+theme_override_styles/focus = ExtResource("5_dldsn")
+text = "all maps"
+
+[node name="Results" type="ItemList" parent="Box" unique_id=834478000]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 330)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+fixed_icon_size = Vector2i(52, 52)
+
+[node name="DetailRow" type="HBoxContainer" parent="Box" unique_id=1553076099]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Picture" type="TextureRect" parent="Box/DetailRow" unique_id=961226091]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="Label" parent="Box/DetailRow" unique_id=1540127956]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+max_lines_visible = 6
+
+[node name="Status" type="Label" parent="Box" unique_id=1693934999]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.4, 1)
+
+[node name="Actions" type="HBoxContainer" parent="Box" unique_id=1922447869]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Download" type="Button" parent="Box/Actions" unique_id=1338281022]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("9_s4tmy")
+theme_override_styles/pressed = ExtResource("10_ua6uy")
+theme_override_styles/hover = ExtResource("10_ua6uy")
+theme_override_styles/focus = ExtResource("9_s4tmy")
+disabled = true
+text = "Download"
+
+[node name="Preview" type="Button" parent="Box/Actions" unique_id=569328223]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("11_rlgju")
+theme_override_styles/pressed = ExtResource("12_vk887")
+theme_override_styles/hover = ExtResource("12_vk887")
+theme_override_styles/focus = ExtResource("11_rlgju")
+disabled = true
+text = "Stop preview"
+
+[node name="MoreActions" type="HBoxContainer" parent="Box" unique_id=1929481716]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="More" type="Button" parent="Box/MoreActions" unique_id=2088279]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("3_mxct8")
+theme_override_styles/pressed = ExtResource("4_q6tkh")
+theme_override_styles/hover = ExtResource("4_q6tkh")
+theme_override_styles/focus = ExtResource("3_mxct8")
+disabled = true
+text = "More"
+
+[node name="GetAll" type="Button" parent="Box/MoreActions" unique_id=261253968]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("9_s4tmy")
+theme_override_styles/pressed = ExtResource("10_ua6uy")
+theme_override_styles/hover = ExtResource("10_ua6uy")
+theme_override_styles/focus = ExtResource("9_s4tmy")
+text = "Get all"
+
+[node name="ByMapper" type="Button" parent="Box/MoreActions" unique_id=1123736511]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("7_j5hso")
+theme_override_styles/pressed = ExtResource("8_jovjq")
+theme_override_styles/hover = ExtResource("8_jovjq")
+theme_override_styles/focus = ExtResource("7_j5hso")
+disabled = true
+text = "By mapper"
+
+[node name="Updates" type="Button" parent="Box/MoreActions" unique_id=1437468999]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = ExtResource("11_rlgju")
+theme_override_styles/pressed = ExtResource("12_vk887")
+theme_override_styles/hover = ExtResource("12_vk887")
+theme_override_styles/focus = ExtResource("11_rlgju")
+text = "Updates"
+
+[node name="SearchTimer" type="Timer" parent="." unique_id=1931227855]
+unique_name_in_owner = true
+wait_time = 0.6
+one_shot = true
