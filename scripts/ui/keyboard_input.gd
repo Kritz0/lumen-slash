@@ -8,6 +8,7 @@ extends Node
 var kb_target: LineEdit  # the search field the keyboard types into
 var kb_pid := 0  # the helper that shows SteamVR's keyboard, see tools/vr_keyboard.cs
 var kb_wait := 0.0
+var kb_opened := 0  # msec
 var kb_seen := ""  # the helper's latest text, so that it only overwrites the field when it changes
 const KB_RESULT := "user://vr_keyboard.txt"
 
@@ -63,8 +64,14 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 		_close_vr_keyboard()
 	kb_target = field
 	var on_headset := OS.get_name() == "Linux"
-	if (_own_keyboard() and not on_headset) or "--vr-sim" in OS.get_cmdline_user_args() or (kb_pid > 0 and OS.is_process_running(kb_pid)):
+	if (_own_keyboard() and not on_headset) or "--vr-sim" in OS.get_cmdline_user_args():
 		return
+	if kb_pid > 0 and OS.is_process_running(kb_pid):
+		# on the headset SteamVR can hide its keyboard without telling: a new click starts it again
+		if not on_headset or Time.get_ticks_msec() - kb_opened < 2000:
+			return
+		_close_vr_keyboard()
+	kb_opened = Time.get_ticks_msec()
 	var program := "python3"
 	var args := PackedStringArray()
 	if on_headset:
@@ -125,6 +132,8 @@ func _poll_vr_keyboard(delta: float) -> void:
 			if text != kb_seen:
 				kb_seen = text
 				_kb_set(text)
+		if OS.get_name() == "Linux" and lines.size() > 2 and lines[2] != "" and not status.begins_with("error"):
+			game.song_panel.main_msg.text = "SteamVR keyboard %s [%s]" % [status, lines[2]]
 	if not running:
 		kb_pid = 0
 		if lines.size() < 2:

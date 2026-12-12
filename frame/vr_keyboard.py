@@ -1,7 +1,7 @@
 # SteamVR's keyboard on the headset itself (SteamOS), the counterpart of tools/vr_keyboard.cs.
 # The game copies this file to user:// and runs it with the headset's python3.
 # Usage: vr_keyboard.py <result file> <game process id> <12 numbers: where the keyboard stands> <existing text, base64>
-# Result file: line 1 = open | done | error: <why>, line 2 = the text, base64.
+# Result file: line 1 = open | done | error: <why>, line 2 = the text, base64, line 3 = what SteamVR sent last.
 import base64
 import ctypes
 import json
@@ -23,12 +23,12 @@ KEYBOARD_CLOSED, KEYBOARD_CHAR_INPUT, KEYBOARD_DONE = 1200, 1201, 1202
 EVENT_DATA = 12  # VREvent_t is packed to 4 bytes on Linux
 
 
-def report(path, status, text=""):
+def report(path, status, text="", trace=()):
     with open(path + ".new", "w") as f:
-        f.write(status + "\n" + base64.b64encode(text.encode()).decode())
+        f.write(status + "\n" + base64.b64encode(text.encode()).decode() + "\n" + " ".join(trace[-8:]))
     os.replace(path + ".new", path)
     with open(path + ".log", "a") as f:
-        f.write(time.strftime("%Y-%m-%dT%H:%M:%S ") + status + "\n")
+        f.write(time.strftime("%Y-%m-%dT%H:%M:%S ") + status + " " + " ".join(trace[-1:]) + "\n")
 
 
 def libraries():
@@ -104,33 +104,41 @@ def run(vr, path, parent, place, text):
     result = fn["create"](key, b"Lumen Slash keyboard", ctypes.byref(overlay))
     if result:
         raise RuntimeError("create overlay %d" % result)
+    trace = []  # shown in the game: the headset has no other way to see what happens here
     try:
+        fn["hide"]()  # a keyboard left open by an earlier helper would block the new one
         # flag 1 = minimal: no text box of its own, every key is sent to us, also backspace
         result = fn["show"](overlay, 0, 0, 1, b"Search", 128, text.encode(), 0)
         if result:
             raise RuntimeError("show keyboard %d" % result)
         if place:
             fn["place"](1, (ctypes.c_float * 12)(*place))  # 1 = standing play space
-        report(path, "open", text)
+        report(path, "open", text, trace)
         event = ctypes.create_string_buffer(256)
         until = time.monotonic() + 60  # counted from the last key
         while time.monotonic() < until and alive(parent):
             ctypes.memset(event, 0, len(event))
             while fn["poll"](overlay, event, 64):
                 kind = struct.unpack_from("<I", event.raw)[0]
+                if kind != KEYBOARD_CHAR_INPUT:
+                    trace.append(str(kind))
+                    report(path, "open", text, trace)
                 if kind == KEYBOARD_CHAR_INPUT:
+                    trace.append("key:" + event.raw[EVENT_DATA:EVENT_DATA + 8].split(b"\0")[0].hex())
                     text, entered = typed(text, event.raw)
                     if entered:
-                        report(path, "done", text)
+                        report(path, "done", text, trace)
                         fn["hide"]()
                         return
-                    report(path, "open", text)
+                    report(path, "open", text, trace)
                     until = time.monotonic() + 60
                 elif kind in (KEYBOARD_DONE, KEYBOARD_CLOSED):
-                    report(path, "done", text)
+                    report(path, "done", text, trace)
                     return
                 ctypes.memset(event, 0, len(event))
             time.sleep(0.05)
+        trace.append("timeout")
+        report(path, "done", text, trace)
         fn["hide"]()
     finally:
         fn["destroy"](overlay)
