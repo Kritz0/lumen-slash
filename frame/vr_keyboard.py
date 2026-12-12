@@ -108,7 +108,8 @@ def run(vr, path, parent, place, text):
     trace = []  # shown in the game: the headset has no other way to see what happens here
     try:
         # flag 1 = minimal: no text box of its own, every key is sent to us, also backspace
-        result = fn["show"](overlay, 0, 0, 1, b"Search", 128, text.encode(), 0)
+        # flag 2 = modal: without it SteamVR on the headset closes the keyboard again after a key press
+        result = fn["show"](overlay, 0, 0, 1 | 2, b"Search", 128, text.encode(), 0)
         if result:
             raise RuntimeError("show keyboard %d" % result)
         if place:
