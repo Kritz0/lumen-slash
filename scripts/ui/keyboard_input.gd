@@ -8,6 +8,7 @@ extends Node
 var kb_target: LineEdit  # the search field the keyboard types into
 var kb_pid := 0  # the helper that shows SteamVR's keyboard, see tools/vr_keyboard.cs
 var kb_wait := 0.0
+var steam_kb_asked := -10000  # msec
 const KB_RESULT := "user://vr_keyboard.txt"
 
 
@@ -59,6 +60,7 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 	if field != _kb_field():
 		_close_vr_keyboard()
 	kb_target = field
+	_open_steam_keyboard()
 	if _own_keyboard() or "--vr-sim" in OS.get_cmdline_user_args() or (kb_pid > 0 and OS.is_process_running(kb_pid)):
 		return
 	var exe := ProjectSettings.globalize_path("res://tools/vr_keyboard.exe")
@@ -73,6 +75,17 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 	kb_pid = OS.create_process(exe, [ProjectSettings.globalize_path(KB_RESULT), str(OS.get_process_id()),
 		",".join(numbers), Marshalls.utf8_to_base64(field.text)])
 	game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\""
+
+
+# On the headset itself (SteamOS): ask Steam for its keyboard, as on the Steam Deck. Its keys arrive
+# like those of a real keyboard. A trial: the game's own keyboard stays in case Steam shows nothing.
+func _open_steam_keyboard() -> void:
+	if OS.get_name() != "Linux" or "--vr-sim" in OS.get_cmdline_user_args():
+		return
+	var now := Time.get_ticks_msec()
+	if now - steam_kb_asked > 1500:  # one click reports more than once
+		steam_kb_asked = now
+		OS.shell_open("steam://open/keyboard")
 
 
 # in front of the player, below the eyes, tilted back; in the tracking space SteamVR shares with us
