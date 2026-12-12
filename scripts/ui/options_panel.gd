@@ -39,7 +39,7 @@ func _ready() -> void:
 	deco_button.pressed.connect(func() -> void:
 		Settings.deco_on = not Settings.deco_on
 		_changed())
-	%Quit.pressed.connect(func() -> void: get_tree().quit())
+	%Quit.pressed.connect(func() -> void: Dashboard.quit_game())
 
 
 func _on_slider(slider: HSlider, store: Callable) -> void:

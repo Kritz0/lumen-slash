@@ -356,7 +356,6 @@ func _ready() -> void:
 		set_process(false)
 		get_tree().quit()
 		return
-	_close_start_dashboard()
 	player.button_pressed.connect(_on_xr_button)
 	player.trigger_released.connect(func(hand: int) -> void: vr_menu.xr_release[hand] = true)
 	Settings._load_settings()
@@ -401,18 +400,6 @@ func _setup_xr() -> bool:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	Engine.max_fps = 0
 	return true
-
-
-# On the headset the game's flat window is up before VR starts, and SteamVR leaves its dashboard open
-# for it. SteamVR's own tool closes it (not on a PC, where it does not exist). A few tries: the
-# dashboard can come up late.
-func _close_start_dashboard() -> void:
-	const TOOL := "/opt/steamvr/bin/linuxarm64/vrcmd"
-	if "--vr-sim" in OS.get_cmdline_user_args() or not FileAccess.file_exists(TOOL):
-		return
-	for wait in [1.0, 2.0, 3.0]:
-		await get_tree().create_timer(wait).timeout
-		OS.create_process(TOOL, ["--hidedashboard"])
 
 
 # everything a difficulty needs, in the order the parts depend on each other

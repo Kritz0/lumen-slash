@@ -59,7 +59,7 @@ func _press() -> void:
 		AVAILABLE:
 			_download()
 		INSTALLED:
-			get_tree().quit()
+			Dashboard.quit_game()
 
 
 func _show(label: String, enabled: bool = true) -> void:
