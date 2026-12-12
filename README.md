@@ -2,6 +2,8 @@
 
 VR-Rhythmusspiel in Godot 4.8. Zum Starten in der Brille siehe [README_VR.md](README_VR.md).
 
+> **Transparenz:** Dieses Spiel wurde mit Hilfe von KI gemacht (Claude Code). Oder wie man heute sagt: feinster KI-Slop. 🤖
+
 ## Installieren auf der Steam Frame
 
 [![Install with FrameDrop](docs/install-with-framedrop.svg)](https://framedropvr.com/install?manifest=https%3A%2F%2Fraw.githubusercontent.com%2FKritz0%2Flumen-slash%2Fmain%2Flumen-slash.json)
