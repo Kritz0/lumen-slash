@@ -26,7 +26,8 @@ anderen Rechner das Projekt einmal im Editor öffnen, damit Godot die Klassen ei
 | `shaders/` | Shader für Glasblöcke, Wände, Laufbahn, Staub, Sturmhimmel |
 | `tests/` | Funktionstest ohne Brille |
 | `testmap/` | Skript, das zwei Test-Songs erzeugt |
-| `tools/` | Helfer für die SteamVR-Tastatur |
+| `tools/` | Helfer für die SteamVR-Tastatur am PC, Release-Skript |
+| `frame/` | Helfer für die SteamVR-Tastatur auf der Steam Frame |
 
 ### Skripte
 
@@ -41,7 +42,7 @@ anderen Rechner das Projekt einmal im Editor öffnen, damit Godot die Klassen ei
 | `player/` | Kopf, Hände, Säbel, Spuren, Vibration |
 | `world/` | Tunnel, Lichtshow, eigene Bühnen von Mods |
 | `effects/`, `audio/` | Funken und Splitter, Musik und Geräusche |
-| `ui/` | ein Skript je Menüteil, dazu HUD und Tastaturen |
+| `ui/` | ein Skript je Menüteil, dazu HUD und Texteingabe |
 | `library/` | BeatSaver, Downloads, Maps lesen, Mod-Daten |
 
 `Game` ist der Knoten `Main`. Jeder andere Teil holt ihn sich so:
@@ -85,7 +86,7 @@ die beiden Test-Songs im Maps-Ordner (`%APPDATA%\Godot\app_userdata\Lumen Slash\
 BeatSaver und braucht Internet.
 
 Weitere Schalter für den Spielstart (hinter `--`): `--vr-sim`, `--autoplay`, `--song=`, `--diff=`,
-`--quit-after=`, `--shot=`, `--own-keyboard`, `--pl-test`.
+`--quit-after=`, `--shot=`, `--pl-test`.
 
 ## Neue Version veröffentlichen
 

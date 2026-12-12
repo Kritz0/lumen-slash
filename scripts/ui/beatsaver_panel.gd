@@ -3,7 +3,6 @@ extends PanelContainer
 
 ## Fourth panel of the main menu: finding and downloading maps from BeatSaver.
 
-const KEYBOARD := preload("res://scenes/ui/keyboard.tscn")
 
 @onready var game: Game = Game.instance
 @onready var browse_list: ItemList = %Results
@@ -348,8 +347,3 @@ func _ready() -> void:
 	all_button.pressed.connect(func() -> void: _get_all())
 	mapper_button.pressed.connect(func() -> void: _by_mapper())
 	update_button.pressed.connect(func() -> void: _check_updates())
-	if game.keyboard._own_keyboard():
-		browse_list.custom_minimum_size.y = 170
-		browse_pic.custom_minimum_size = Vector2(92, 92)
-		browse_info.custom_minimum_size = Vector2(320, 92)
-		%Box.add_child(KEYBOARD.instantiate())

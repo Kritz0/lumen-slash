@@ -337,17 +337,6 @@ func _test_keyboard() -> void:
 	await wait(0.1)
 	say(search.text == "abba", "a real keyboard types into the search box ('%s')" % search.text)
 	g.browser.search_timer.stop()
-	var own := (load("res://scenes/ui/keyboard.tscn") as PackedScene).instantiate()
-	g.browser.add_child(own)
-	(own.find_child("Clear", true, false) as Button).pressed.emit()
-	for b in own.find_children("*", "Button", true, false):
-		if (b as Button).text == "x":
-			(b as Button).pressed.emit()
-	(own.find_child("Space", true, false) as Button).pressed.emit()
-	(own.find_child("Backspace", true, false) as Button).pressed.emit()
-	say(search.text == "x", "the in-game keyboard types ('%s')" % search.text)
-	own.queue_free()
-	g.browser.search_timer.stop()
 	# what SteamVR's keyboard helper reports ends up in the search box
 	g.keyboard.kb_pid = OS.create_process("ping", ["-n", "4", "127.0.0.1"])
 	var file := FileAccess.open(g.keyboard.KB_RESULT, FileAccess.WRITE)

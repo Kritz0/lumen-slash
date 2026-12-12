@@ -1,7 +1,7 @@
 class_name KeyboardInput
 extends Node
 
-## Text input: the game's own keyboard, SteamVR's keyboard and a real one.
+## Text input: SteamVR's keyboard and a real one.
 
 @onready var game: Game = Game.instance
 
@@ -12,21 +12,6 @@ var kb_free_at := 0  # msec: the menu takes the pointers again
 var on_headset := OS.get_name() == "Linux"  # tests change this
 var kb_seen := ""  # the helper's latest text, so that it only overwrites the field when it changes
 const KB_RESULT := "user://vr_keyboard.txt"
-
-
-# The game shows its own keyboard everywhere but on Windows. On the headset itself (Linux) it is the
-# reserve next to SteamVR's.
-func _own_keyboard() -> bool:
-	return OS.get_name() != "Windows" or "--own-keyboard" in OS.get_cmdline_user_args()
-
-
-func _kb_type(ch: String) -> void:
-	_kb_set(_kb_field().text + ch)
-
-
-func _kb_back() -> void:
-	var t := _kb_field().text
-	_kb_set(t.left(maxi(t.length() - 1, 0)))
 
 
 # the search field touched last, BeatSaver's until then
@@ -64,7 +49,7 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 	if field != _kb_field():
 		_close_vr_keyboard()
 	kb_target = field
-	if (_own_keyboard() and not on_headset) or "--vr-sim" in OS.get_cmdline_user_args():
+	if "--vr-sim" in OS.get_cmdline_user_args():
 		return
 	if kb_pid > 0 and OS.is_process_running(kb_pid):
 		return
@@ -88,8 +73,10 @@ func _open_vr_keyboard(field: LineEdit) -> void:
 	args.append(Marshalls.utf8_to_base64(field.text))
 	kb_seen = field.text
 	kb_pid = OS.create_process(program, args)
-	game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\"" if kb_pid > 0 \
-		else "SteamVR keyboard: the helper did not start"
+	if kb_pid <= 0:
+		game.song_panel.main_msg.text = "SteamVR keyboard: the helper did not start"
+	elif not on_headset:
+		game.song_panel.main_msg.text = "SteamVR keyboard open - confirm with \"Done\""
 
 
 # python cannot read from inside the exported game, so the script is copied out first
@@ -130,8 +117,6 @@ func _poll_vr_keyboard(delta: float) -> void:
 			if text != kb_seen:
 				kb_seen = text
 				_kb_set(text)
-		if on_headset and lines.size() > 2 and lines[2] != "" and not status.begins_with("error"):
-			game.song_panel.main_msg.text = "SteamVR keyboard %s [%s] - B or Y closes it" % [status, lines[2]]
 	if not running:
 		kb_pid = 0
 		kb_free_at = Time.get_ticks_msec() + 500  # the press on "Done" must not reach the menu
