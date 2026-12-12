@@ -14,6 +14,9 @@ Beide brauchen die jeweilige App auf dem PC und eine einmal gekoppelte Brille. O
 
 Im Spiel holt der Knopf **Update** (links im Menü) spätere Versionen direkt von GitHub.
 
+Mit **Beta version: on** darüber kommt stattdessen die Beta mit neuen Funktionen (Branch `beta`); mit
+**off** geht es zurück zur stabilen Version.
+
 ## Aus dem Quellcode starten
 Im Editor `scenes/main.tscn` öffnen (das ist auch die Hauptszene). Nach dem ersten Kopieren auf einen
 anderen Rechner das Projekt einmal im Editor öffnen, damit Godot die Klassen einliest.

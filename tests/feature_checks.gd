@@ -434,6 +434,9 @@ func _test_update() -> void:
 	server.listen(8931, "127.0.0.1")
 	_serve()
 	update.manifest_url = "http://127.0.0.1:8931/lumen-slash.json"
+	update.beta_manifest_url = "http://127.0.0.1:8931/lumen-slash-beta.json"
+	var beta_was: bool = Settings.beta
+	Settings.beta = false
 	update.install_dir = folder
 	update.install_name = "Game.arm64"
 	var read := func(f: String) -> String: return FileAccess.get_file_as_string(folder.path_join(f))
@@ -462,6 +465,28 @@ func _test_update() -> void:
 	update.pressed.emit()
 	await wait(2.0)
 	say(read.call("Game.arm64") == "new arm64" and read.call("Game.pck") == "new pck" and update.text.begins_with("Installed"), "download, check and install")
+	# the beta switch: the other channel is offered even with a lower number
+	var beta_button: Button = g.options.get_node("%Beta")
+	served["/lumen-slash-beta.json"] = JSON.stringify({"version": "0.1", "files": [{"url": "http://127.0.0.1:8931/game.zip", "sha256": sha}]}).to_utf8_buffer()
+	update.state = 0
+	beta_button.pressed.emit()
+	await wait(1.5)
+	say(Settings.beta and beta_button.text == "Beta version: on" and update.text == "Install beta 0.1", "beta on: the beta build is offered ('%s')" % update.text)
+	update.channel = "beta"
+	update.check()
+	await wait(1.5)
+	say(update.text.begins_with("Up to date") and update.text.contains("beta"), "beta installed, same channel: '%s'" % update.text)
+	_publish(update.version(), sha)
+	beta_button.pressed.emit()
+	await wait(1.5)
+	say(not Settings.beta and update.text == "Back to stable %s" % update.version(), "beta off: '%s'" % update.text)
+	update.channel = "stable"
+	served.erase("/lumen-slash-beta.json")
+	beta_button.pressed.emit()
+	await wait(1.5)
+	say(update.text == "No beta version yet", "no beta published: '%s'" % update.text)
+	Settings.beta = beta_was
+	Settings._save_settings()
 	server.stop()
 	for f in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(f))

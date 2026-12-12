@@ -3,17 +3,22 @@ extends Button
 ## "Update" button in the options: asks GitHub for a newer release and installs it.
 ## The release is described by lumen-slash.json in the repository (the same file the FrameDrop and
 ## FramePort install buttons use); tools/make_release.ps1 writes it.
+## With "Beta version: on" it reads lumen-slash-beta.json on the branch "beta" instead. Switching the
+## channel installs that channel's build, whatever its number.
 ## Installing only happens in the exported Linux build on the headset. On a PC the game runs from the
 ## project folder, which is never touched.
 
 enum { IDLE, CHECKING, CURRENT, AVAILABLE, DOWNLOADING, INSTALLED }
 
 const MANIFEST := "lumen-slash.json"
+const BETA_MANIFEST := "lumen-slash-beta.json"
 const ZIP_PATH := "user://update.zip"
 
 var state := IDLE
 var latest := ""
 var manifest_url := ""
+var beta_manifest_url := ""
+var channel := str(ProjectSettings.get_setting("application/config/channel", "stable"))  # of this build
 # tests point these somewhere else
 var install_dir := OS.get_executable_path().get_base_dir()
 var install_name := OS.get_executable_path().get_file()
@@ -28,8 +33,9 @@ func _ready() -> void:
 	var repository := str(ProjectSettings.get_setting("application/config/repository", ""))
 	if repository != "":
 		manifest_url = "https://raw.githubusercontent.com/%s/main/%s" % [repository, MANIFEST]
+		beta_manifest_url = "https://raw.githubusercontent.com/%s/beta/%s" % [repository, BETA_MANIFEST]
 	pressed.connect(_press)
-	_show("Version %s" % version(), false)
+	_show("Version %s" % installed(), false)
 	if manifest_url != "" and not "--autoplay" in OS.get_cmdline_user_args():
 		check.call_deferred()
 	else:
@@ -38,6 +44,11 @@ func _ready() -> void:
 
 static func version() -> String:
 	return str(ProjectSettings.get_setting("application/config/version", "0"))
+
+
+# "1.2" or "1.2 beta"
+func installed() -> String:
+	return version() + (" beta" if channel == "beta" else "")
 
 
 # "1.10" is newer than "1.9"
@@ -82,7 +93,7 @@ func check() -> void:
 	_show("Checking ...", false)
 	var req := _new_request()
 	req.request_completed.connect(_on_manifest)
-	if req.request(manifest_url, ["User-Agent: LumenSlash"]) != OK:
+	if req.request(beta_manifest_url if Settings.beta else manifest_url, ["User-Agent: LumenSlash"]) != OK:
 		_fail("Update check failed")
 
 
@@ -90,21 +101,31 @@ func _on_manifest(result: int, code: int, _headers: PackedStringArray, body: Pac
 	var data: Variant = null
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		data = JSON.parse_string(body.get_string_from_utf8())
+	if code == 404 and Settings.beta:
+		_fail("No beta version yet")
+		return
 	if not data is Dictionary or not (data.get("files") is Array) or data["files"].is_empty():
 		_fail("Update check failed")
 		return
 	latest = str(data.get("version", ""))
 	_url = str(data["files"][0].get("url", ""))
 	_sha = str(data["files"][0].get("sha256", "")).to_lower()
-	if not is_newer(latest, version()):
+	var switching := Settings.beta != (channel == "beta")
+	var offered := latest + (" beta" if Settings.beta else "")
+	if not switching and not is_newer(latest, version()):
 		state = CURRENT
-		_show("Up to date (%s)" % version())
-	elif can_install:
-		state = AVAILABLE
-		_show("Update to %s" % latest)
+		_show("Up to date (%s)" % installed())
+	elif not can_install:
+		state = CURRENT
+		_show("%s is on GitHub" % offered)
 	else:
-		state = CURRENT
-		_show("%s is on GitHub" % latest)
+		state = AVAILABLE
+		if not switching:
+			_show("Update to %s" % offered)
+		elif Settings.beta:
+			_show("Install beta %s" % latest)
+		else:
+			_show("Back to stable %s" % latest)
 
 
 func _fail(message: String) -> void:

@@ -9,6 +9,7 @@ extends PanelContainer
 @onready var nofail_button: Button = %NoFail
 @onready var bombfail_button: Button = %BombFail
 @onready var deco_button: Button = %Decor
+@onready var beta_button: Button = %Beta
 @onready var option_labels := {"effects": %EffectsValue, "vibration": %VibrationValue, "lights": %LightsValue,
 	"offset": %OffsetValue, "speed": %SpeedValue}
 
@@ -39,7 +40,22 @@ func _ready() -> void:
 	deco_button.pressed.connect(func() -> void:
 		Settings.deco_on = not Settings.deco_on
 		_changed())
+	beta_button.pressed.connect(func() -> void: _toggle_beta())
 	%Quit.pressed.connect(func() -> void: Dashboard.quit_game())
+
+
+func _toggle_beta() -> void:
+	var update := %Update
+	if update.state == update.DOWNLOADING:
+		return
+	Settings.beta = not Settings.beta
+	Settings._save_settings()
+	_show_beta()
+	update.check()
+
+
+func _show_beta() -> void:
+	beta_button.text = "Beta version: %s" % ("on" if Settings.beta else "off")
 
 
 func _on_slider(slider: HSlider, store: Callable) -> void:
@@ -61,3 +77,4 @@ func load_values() -> void:
 	%LightsSlider.set_value_no_signal(Settings.light_user)
 	%OffsetSlider.set_value_no_signal(Settings.audio_offset)
 	%SpeedSlider.set_value_no_signal(Settings.practice)
+	_show_beta()

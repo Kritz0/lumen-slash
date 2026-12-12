@@ -14,6 +14,7 @@ var sfx_vol := 1.0
 var vib_vol := 1.0
 var practice := 1.0  # song speed
 var deco_on := true
+var beta := false  # updates come from the beta channel
 # Saber offset per hand: x = tilt up (deg), y = turn (deg), z = pivot behind the controller (m)
 var sab_cal: Array[Vector3] = [Vector3(37.7, -10.6, 0.17), Vector3(42.4, 6.7, 0.17)]
 # ---------------------------------------------------------------- menus
@@ -40,6 +41,7 @@ func _load_settings() -> void:
 		vib_vol = float(cf.get_value("options", "vibration", vib_vol))
 		practice = float(cf.get_value("options", "speed", practice))
 		deco_on = bool(cf.get_value("options", "deco", deco_on))
+		beta = bool(cf.get_value("options", "beta", beta))
 		for c in 2:
 			sab_cal[c] = cf.get_value("saber", "hand_%d" % c, sab_cal[c])
 		var hv: Variant = cf.get_value("scores", "highs", {})
@@ -60,6 +62,7 @@ func _save_settings() -> void:
 	cf.set_value("options", "vibration", vib_vol)
 	cf.set_value("options", "speed", practice)
 	cf.set_value("options", "deco", deco_on)
+	cf.set_value("options", "beta", beta)
 	cf.set_value("scores", "highs", highs)
 	for c in 2:
 		cf.set_value("saber", "hand_%d" % c, sab_cal[c])
