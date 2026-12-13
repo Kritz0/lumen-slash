@@ -2,14 +2,12 @@ extends Node
 
 ## Steam Frame only: the game's flat window is up before VR starts, and SteamVR opens its dashboard
 ## for it. That window shows the Godot logo (project.godot, boot_splash/minimum_display_time).
-## SteamVR's own tool closes the dashboard, but needs about two seconds to get there. So it is sent
-## from shortly before the logo ends, again and again for a few seconds; the first call that arrives
-## after the dashboard opened closes it. Quitting brings the dashboard back right away. On a PC the tool does not
-## exist and nothing happens.
-
+## SteamVR's own tool closes the dashboard. It is called three times in all: twice at the end of the
+## logo (the tool needs about two seconds to get there) and once as the very first thing when VR has
+## started. Quitting brings the dashboard back. On a PC the tool does not exist and nothing happens.
 const TOOL := "/opt/steamvr/bin/linuxarm64/vrcmd"
-const CALLS := 13
-const PAUSE := 500  # msec
+const CALLS := 2  # while the logo is up
+const PAUSE := 1000  # msec between them: one before the end of the logo, one at its end
 const LEAD := 1000  # msec before the logo ends: any earlier and the tool would close the logo
 const SHOW_TIME := 2.5  # sec, until the dashboard is there; the game stays on screen meanwhile
 

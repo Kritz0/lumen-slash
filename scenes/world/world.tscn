@@ -15,7 +15,15 @@
 [ext_resource type="Material" path="res://assets/materials/world/platform_rim.tres" id="13_2x71e"]
 [ext_resource type="Material" path="res://assets/materials/world/bolt.tres" id="14_wnndm"]
 [ext_resource type="Material" path="res://assets/materials/world/dust.tres" id="15_26xou"]
-[ext_resource type="MultiMesh" path="res://assets/meshes/dust.res" id="16_jyr8v"]
+[ext_resource type="Script" path="res://scripts/world/dust.gd" id="16_dust"]
+[ext_resource type="PackedScene" path="res://scenes/world/volumetric_fog.tscn" id="17_fog"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_speck"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_specks"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("QuadMesh_speck")
 
 [sub_resource type="QuadMesh" id="QuadMesh_5o5dd"]
 
@@ -2274,7 +2282,8 @@ mesh = SubResource("ImmediateMesh_kmjk4")
 [node name="Dust" type="MultiMeshInstance3D" parent="Tunnel/Content" unique_id=1731456504]
 material_override = ExtResource("15_26xou")
 custom_aabb = AABB(-12, -4, -70, 24, 14, 90)
-multimesh = ExtResource("16_jyr8v")
+multimesh = SubResource("MultiMesh_specks")
+script = ExtResource("16_dust")
 
 [node name="Storm" type="Node3D" parent="." unique_id=702186527]
 visible = false
@@ -2393,3 +2402,5 @@ spread = 1.5
 gravity = Vector3(0, -6, 0)
 initial_velocity_min = 20.0
 initial_velocity_max = 24.0
+
+[node name="VolumetricFog" parent="." instance=ExtResource("17_fog")]

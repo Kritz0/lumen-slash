@@ -40,6 +40,11 @@ func _run() -> void:
 		await _test_delete()
 		await _test_update()
 		await _test_online()
+		_test_fog()
+		_test_clear_marks()
+		_test_dust()
+		await _test_hud()
+		_test_signals()
 	else:
 		say(false, "test map zz_testmap_a is installed")
 	# leave the player's settings and highscores as they were
@@ -51,7 +56,7 @@ func _run() -> void:
 
 func _pick(key: String) -> bool:
 	g.song_panel.lib_search.text = ""
-	g.song_panel._refresh_library()
+	g.song_panel.refresh_library()
 	for i in g.song_panel.lib_items.size():
 		if str(g.song_panel.lib_items[i]["key"]) == key:
 			g.song_panel.song_list.select(i)
@@ -71,7 +76,7 @@ func _test_menu() -> void:
 	var before := g.song.song_mode
 	g.song_panel.mode_pick.pressed.emit()
 	say(g.song.song_mode != before, "mode button switches the mode (%s -> %s)" % [before, g.song.song_mode])
-	g.song._apply_mode("Standard")
+	g.song.apply_mode("Standard")
 	g.song_panel.lib_search.text = "no such song"
 	g.song_panel.lib_search.text_changed.emit(g.song_panel.lib_search.text)
 	say(g.song_panel.song_list.item_count == 0, "song search filters the list")
@@ -113,23 +118,23 @@ func _test_pointer() -> void:
 
 func _step(t: float) -> void:
 	g.song_t = t
-	g.playfield._spawn_due()
-	g.playfield._update_notes()
-	g.playfield._update_walls(1.0 / 30.0)
-	g.playfield._update_arcs()
-	g.motion._update_effects()
-	g.motion._move_player()
+	g.playfield.spawn_due()
+	g.playfield.update_notes()
+	g.playfield.walls.update(1.0 / 30.0)
+	g.playfield.arcs.update()
+	g.motion.update_effects()
+	g.motion.move_player()
 	if g.lights.stage and not g.motion.mods.empty():
 		g.lights.stage.animate(g.motion.mods, t)
-	if g.lights._has_lights():
-		g.lights._update_lights()
+	if g.lights.has_lights():
+		g.lights.update_lights()
 
 
 func _clear() -> void:
-	g.playfield._clear_live()
+	g.playfield.clear_live()
 	g.playfield.next_note = 0
-	g.playfield.next_wall = 0
-	g.playfield.next_arc = 0
+	g.playfield.walls.next_index = 0
+	g.playfield.arcs.next_index = 0
 	g.tally.hits = 0
 	g.tally.misses = 0
 	g.tally.energy = 1.0
@@ -143,9 +148,9 @@ func _test_charts() -> void:
 			say(false, "%s is installed" % key)
 			continue
 		for mode_name in g.song.cur_data["modes"].keys():
-			g.song._apply_mode(mode_name)
+			g.song.apply_mode(mode_name)
 			for diff in g.song.cur_data["diffs"].keys():
-				g._load_map(diff)
+				g.load_map(diff)
 				_clear()
 				g.autoplay = true
 				g.state = Const.State.PLAYING
@@ -156,19 +161,19 @@ func _test_charts() -> void:
 					t += 1.0 / 30.0
 				var expected := 0
 				for n in g.chart.notes:
-					if int(n["kind"]) != Const.Kind.BOMB and not g.chart._inert(n):
+					if int(n["kind"]) != Const.Kind.BOMB and not g.chart.is_inert(n):
 						expected += 1
 				if key == "zz_testmap_a" and mode_name == "Standard" and diff == "ExpertPlus":
 					expected -= 1  # one block is made untouchable by an animation
 				say(g.tally.hits == expected and g.tally.misses == 0, "%s %s %s: %d of %d blocks cut, %d misses" % [key, mode_name, diff, g.tally.hits, expected, g.tally.misses])
 	g.autoplay = false
 	g.set_process(true)
-	g._back_to_menu()
+	g.back_to_menu()
 
 
 func _swipe(n: Dictionary, c: int, side: float) -> void:
 	var gp: Vector2 = n["gp"]
-	var at := Vector3(gp.x + side, gp.y, g.timing._dist(g.song_t) - g.timing._dist(float(n["t"])))
+	var at := Vector3(gp.x + side, gp.y, g.timing.dist_at(g.song_t) - g.timing.dist_at(float(n["t"])))
 	for k in 2:
 		g.player.sabers[k].visible = k == c
 	g.player.base_prev[c] = at + Vector3(0, 0.5, 0.6)
@@ -179,17 +184,17 @@ func _swipe(n: Dictionary, c: int, side: float) -> void:
 
 func _prepare(n: Dictionary) -> void:
 	g.song_t = float(n["t"]) - 0.05
-	g.playfield._clear_live()
+	g.playfield.clear_live()
 	for key in ["bd", "msp", "off", "tp", "lost", "dead"]:
 		n.erase(key)
-	g.playfield._spawn_note(n)
+	g.playfield.spawn_note(n)
 
 
 func _test_saber_hits() -> void:
 	g.set_process(false)
 	_pick("zz_testmap_a")
-	g.song._apply_mode("Standard")
-	g._load_map("ExpertPlus")
+	g.song.apply_mode("Standard")
+	g.load_map("ExpertPlus")
 	g.state = Const.State.PLAYING
 	var bomb: Dictionary = g.chart.notes.filter(func(n: Dictionary) -> bool: return int(n["kind"]) == Const.Kind.BOMB)[0]
 	_prepare(bomb)
@@ -197,7 +202,7 @@ func _test_saber_hits() -> void:
 	g.tally.energy = 0.8
 	var effects := g.effects.get_child_count()
 	_swipe(bomb, 0, 0.1)
-	g.playfield._update_notes()
+	g.playfield.update_notes()
 	say(g.playfield.live_notes.is_empty() and g.tally.combo == 0 and g.tally.energy < 0.7 and g.effects.get_child_count() > effects, "cutting a bomb: gone, combo lost, blast shown")
 	var links: Array = g.chart.notes.filter(func(n: Dictionary) -> bool: return int(n["kind"]) == Const.Kind.LINK)
 	var cut := 0
@@ -205,22 +210,22 @@ func _test_saber_hits() -> void:
 		_prepare(link)
 		_swipe(link, int(link["c"]), 0.2)
 		var had := g.tally.hits
-		g.playfield._update_notes()
+		g.playfield.update_notes()
 		cut += g.tally.hits - had
 	say(cut == links.size(), "chain links cut by the blade: %d of %d" % [cut, links.size()])
 	var note: Dictionary = g.chart.notes.filter(func(n: Dictionary) -> bool: return int(n["kind"]) == Const.Kind.NOTE and int(n["d"]) == 0)[0]
 	_prepare(note)
 	_swipe(note, int(note["c"]), 0.0)  # downwards against an upward arrow
 	var missed := g.tally.misses
-	g.playfield._update_notes()
+	g.playfield.update_notes()
 	say(g.tally.misses == missed + 1 and note.get("dead", false), "cutting against the arrow counts as a bad cut")
 	g.set_process(true)
-	g._back_to_menu()
+	g.back_to_menu()
 
 
 func _test_playing() -> void:
 	_pick("zz_testmap_a")
-	g.song._apply_mode("Standard")
+	g.song.apply_mode("Standard")
 	g.song_panel.diff_buttons[4].pressed.emit()
 	await wait(3.0)
 	say(g.state == Const.State.PLAYING and g.sound.audio.playing and g.song_t > 0.3, "difficulty button starts the song (at %.1f s)" % g.song_t)
@@ -240,9 +245,9 @@ func _test_playing() -> void:
 	button("Restart").pressed.emit()
 	say(g.state == Const.State.PLAYING and not g.paused and g.song_t < 0.0, "restart begins again")
 	g.tally.score = 4321
-	g._finish("CLEARED")
+	g.finish("CLEARED")
 	say(g.results.visible and g.results.result_label.text.contains("4321"), "result screen shows the score")
-	var key := g.song._hs_key(g.diff_name)
+	var key := g.song.hs_key(g.diff_name)
 	say(Settings.highs.get(key, []).has(4321), "the score is entered into the highscores")
 	button("PlayAgain").pressed.emit()
 	say(g.state == Const.State.PLAYING, "play again")
@@ -256,26 +261,26 @@ func _test_options() -> void:
 	var slider: HSlider = g.options.get_node("%SpeedSlider")
 	slider.value = 0.5
 	say(Settings.practice == 0.5 and g.options.option_labels["speed"].text == "50%", "practice speed slider")
-	g._start("ExpertPlus")
+	g.start_song("ExpertPlus")
 	var from := g.song_t
 	var real := Time.get_ticks_msec()
 	await wait(7.0)
 	var rate := (g.song_t - from) / (float(Time.get_ticks_msec() - real) / 1000.0)
 	say(absf(rate - 0.5) < 0.06 and is_equal_approx(g.sound.audio.pitch_scale, 0.5), "song runs at %.2f speed" % rate)
-	g._back_to_menu()
+	g.back_to_menu()
 	slider.value = 1.0
 	for off in [200.0, -200.0]:
 		Settings.audio_offset = off
-		g._start("ExpertPlus")
+		g.start_song("ExpertPlus")
 		await wait(4.5)
 		var gap: float = g.sound.audio.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency() - g.song_t
 		say(absf(gap - off * 0.001) < 0.05, "audio offset %+d ms (measured %+.3f s)" % [off, gap])
-		g._back_to_menu()
+		g.back_to_menu()
 	Settings.audio_offset = 0.0
 	g.options.nofail_button.pressed.emit()
 	for carry in [true, false]:
 		Settings.no_fail = carry
-		g._start("ExpertPlus")
+		g.start_song("ExpertPlus")
 		await wait(0.3)
 		g.tally.energy = -0.1
 		await wait(0.3)
@@ -283,20 +288,20 @@ func _test_options() -> void:
 			say(g.state == Const.State.PLAYING and g.tally.energy >= 0.0, "no fail on: the song goes on")
 		else:
 			say(g.state == Const.State.DONE and g.results.result_label.text.begins_with("FAILED"), "no fail off: the song ends")
-		g._back_to_menu()
+		g.back_to_menu()
 	say(Settings.bomb_fail and g.options.bombfail_button.text == "Bomb ends song: on", "bomb ends the song by default")
 	for ends in [true, false]:
 		Settings.no_fail = true
 		Settings.bomb_fail = ends
-		g._start("ExpertPlus")
+		g.start_song("ExpertPlus")
 		await wait(0.3)
-		g.playfield._bomb_hit(Vector3(0, 1.2, 0), 0)
+		g.playfield.bomb_hit(Vector3(0, 1.2, 0), 0)
 		await wait(0.3)
 		if ends:
 			say(g.state == Const.State.DONE and g.results.result_label.text.begins_with("FAILED"), "bomb switch on: cutting a bomb ends the song")
 		else:
 			say(g.state == Const.State.PLAYING, "bomb switch off: the song goes on")
-		g._back_to_menu()
+		g.back_to_menu()
 	g.options.bombfail_button.pressed.emit()
 	say(Settings.bomb_fail and g.options.bombfail_button.text.ends_with("on"), "bomb switch button")
 	g.options.get_node("%EffectsSlider").value = 0.5
@@ -304,17 +309,17 @@ func _test_options() -> void:
 	g.options.get_node("%MusicSlider").value = 0.5
 	say(absf(g.sound.audio.volume_db - linear_to_db(0.5)) < 0.1, "music volume")
 	Settings.deco_on = false
-	g._apply_settings()
+	g.apply_settings()
 	say(not g.world.dust_node.visible and g.world.deco.size() == 18 and g.world.deco.all(func(d: Node3D) -> bool: return not d.visible), "decor and particles can be switched off")
 	Settings.deco_on = true
-	g._apply_settings()
+	g.apply_settings()
 	g.options.mode_button.pressed.emit()
 	say(g.options.mode_button.text.ends_with("on" if Settings.mode == 2 else "off"), "any colour button")
 	g.options.mode_button.pressed.emit()
 	Settings.vib_vol = 0.4
-	Settings._save_settings()
+	Settings.save_settings()
 	Settings.vib_vol = 1.0
-	Settings._load_settings()
+	Settings.load_settings()
 	say(Settings.vib_vol == 0.4, "settings are saved and loaded")
 
 
@@ -345,7 +350,7 @@ func _test_keyboard() -> void:
 	await wait(0.6)
 	say(search.text == "linkin park", "text from the SteamVR keyboard helper is taken over")
 	g.browser.search_timer.stop()
-	g.keyboard._close_vr_keyboard()
+	g.keyboard.close_vr_keyboard()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.keyboard.KB_RESULT))
 	say(FileAccess.file_exists("res://tools/vr_keyboard.exe"), "the keyboard helper is there")
 	# on the headset the menu ignores the controllers while SteamVR's keyboard is open
@@ -355,9 +360,9 @@ func _test_keyboard() -> void:
 	var helper := OS.create_process("ping", ["-n", "6", "127.0.0.1"])
 	g.keyboard.kb_pid = helper
 	g.vr_menu.xr_click = [true, true]
-	g.vr_menu._update_vr_menu()
+	g.vr_menu.update_vr_menu()
 	say(g.keyboard.blocks_menu() and g.vr_menu.xr_click == [false, false], "headset: no clicks while the keyboard is open")
-	g._on_xr_button("by_button", 0)
+	g.on_xr_button("by_button", 0)
 	var stop := "%s.stop-%d" % [g.keyboard.KB_RESULT, helper]
 	say(g.keyboard.kb_pid == 0 and FileAccess.file_exists(stop), "headset: B or Y closes the keyboard")
 	await wait(0.7)
@@ -437,6 +442,7 @@ func _test_update() -> void:
 	update.beta_manifest_url = "http://127.0.0.1:8931/lumen-slash-beta.json"
 	var beta_was: bool = Settings.beta
 	Settings.beta = false
+	update.channel = "stable"  # the branch "beta" builds with channel "beta"
 	update.install_dir = folder
 	update.install_name = "Game.arm64"
 	var read := func(f: String) -> String: return FileAccess.get_file_as_string(folder.path_join(f))
@@ -486,7 +492,7 @@ func _test_update() -> void:
 	await wait(1.5)
 	say(update.text == "No beta version yet", "no beta published: '%s'" % update.text)
 	Settings.beta = beta_was
-	Settings._save_settings()
+	Settings.save_settings()
 	server.stop()
 	for f in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(f))
@@ -497,7 +503,7 @@ func _test_update() -> void:
 # needs the internet: lists only, nothing is downloaded into the maps folder
 func _test_online() -> void:
 	g.browser.browse_search.text = ""
-	g.browser._do_search()
+	g.browser.do_search()
 	await wait(4.0)
 	var found := g.browser.browse_list.item_count
 	if found == 0:
@@ -523,3 +529,82 @@ func _test_online() -> void:
 	g.browser.update_button.pressed.emit()
 	await wait(5.0)
 	say(g.browser.browse_status.text.contains("newer") or g.browser.browse_status.text.contains("up to date"), "update check: %s" % g.browser.browse_status.text)
+
+
+# the fog of the track: always there, in its lightest step
+func _test_fog() -> void:
+	var fog := g.world.fog
+	say(fog.visible and fog.multimesh.instance_count == VolumetricFog.SHEETS, "fog is on (%d sheets)" % fog.multimesh.instance_count)
+
+
+# the white specks: all there, with a size, and out of the way of the blocks
+func _test_dust() -> void:
+	var specks := Dust.make_specks()
+	var fine := specks.all(func(s: Color) -> bool: return s.a > 0.01 and (absf(s.r) >= 1.4 or s.g >= 2.0))
+	say(g.world.dust_node.multimesh.instance_count == Dust.COUNT and fine, "%d white specks float past, none where the blocks come" % specks.size())
+
+
+# blocks, arrows and dots are left out of the fog, so that they stay clear far away
+func _test_clear_marks() -> void:
+	var marks := ["note_arrow", "note_dot"].all(func(n: String) -> bool: return (load("res://assets/materials/%s.tres" % n) as StandardMaterial3D).disable_fog)
+	var glass := (load("res://shaders/glass.gdshader") as Shader).code.contains("fog_disabled")
+	say(marks and glass, "blocks, arrows and dots stay out of the fog")
+
+
+# combo and score follow the head, the points of a block fade into the score
+func _test_hud() -> void:
+	var hud := g.hud_view
+	say(not hud.view.visible, "no score display in the menu")
+	g.start_song("ExpertPlus")
+	await wait(0.3)
+	var cam := g.player.cam
+	var was := cam.rotation
+	cam.rotation = Vector3(0.0, 0.6, 0.0)
+	await wait(1.0)
+	say(hud.view.visible and absf(hud.view.global_rotation.y - cam.global_rotation.y) < 0.05, "the score display follows the head")
+	cam.rotation = was
+	hud.add_points(115)
+	say(hud.gains.get_child_count() > 0, "points of a block appear under the score")
+	await wait(1.0)
+	say(hud.gains.get_child_count() == 0, "and fade away into it")
+	g.tally.score = 1234567
+	g.tally.combo = 4
+	hud.update_hud()
+	say(hud.score_label.text == "1 234 567" and hud.combo_label.text == "4" and hud.multiplier_label.text == "x2", "score, combo and multiplier are shown")
+	g.back_to_menu()
+
+
+# every signal a map can send has something to act on in the scenery
+func _test_signals() -> void:
+	var w := g.world
+	var lit := range(5).filter(func(group: int) -> bool: return w.light_nodes.any(func(e: Array) -> bool: return e[2] == group))
+	say(lit == [1, 2, 3, 4], "light groups 1 to 4 have lamps, group 0 is the glow at the end (%s)" % [lit])
+	g.start_song("ExpertPlus")
+	g.paused = true
+	var show := g.lights
+	var events: Array = []
+	for type: int in [0, 1, 2, 3, 4]:
+		events.append([0.0, type, 1, 1.0])
+	events.append_array([[0.0, 8, 0, 1.0], [0.0, 9, 0, 1.0], [0.0, 12, 3, 1.0], [0.0, 13, 7, 1.0]])
+	show.load_lights(events)
+	show.set_light_mode(true)
+	g.song_t = 2.0
+	var before := w.rings[0].basis
+	show.update_lights()
+	say(range(5).all(func(i: int) -> bool: return show.light_mats[i].emission_energy_multiplier > 0.5), "light signals 0 to 4 light their lamps")
+	say(not w.rings[0].basis.is_equal_approx(before), "ring signals turn and zoom the rings")
+	say(w.haze.modulate.a > 0.4, "back light signals light the glow at the end of the track")
+	say(not is_equal_approx(show.side_speed(0), show.side_speed(1)), "laser speed signals set the pace of each side")
+	var plain: Color = show.light_mats[0].emission
+	show.load_lights([[0.0, 0, 1, 1.0], [0.0, 5, 1, 1.0]])
+	Palette.map_colors["boost_right"] = Color(0.1, 0.9, 0.2)
+	show.update_lights()
+	say(not show.light_mats[0].emission.is_equal_approx(plain), "the colour boost signal switches to the boost colours")
+	Palette.map_colors.erase("boost_right")
+	show.load_lights([[0.0, 6, 1, 1.0], [0.0, 7, 1, 1.0], [0.0, 10, 1, 1.0], [0.0, 11, 1, 1.0]])
+	say(range(4).all(func(i: int) -> bool: return show.light_tracks[i].size() == 1), "the extra lanes 6, 7, 10 and 11 fill empty light groups")
+	var groups := BeatmapLights.light_events({"lightColorEventBoxGroups": [{"b": 0, "g": 2, "e": [{"e": [{"b": 0, "c": 1, "i": 0, "s": 1.0}]}]}]})
+	say(groups.size() == 1 and groups[0][1] == 2, "grouped lights of newer maps become light signals")
+	var turn := {"b": 0, "g": 1, "e": [{"a": 0, "l": [{"b": 0, "r": 90.0}]}]}
+	say(BeatmapLights.spin_events({"lightRotationEventBoxGroups": [turn]}).size() == 4, "spotlight rotations of newer maps are read")
+	g.back_to_menu()

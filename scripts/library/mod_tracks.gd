@@ -13,7 +13,7 @@ const EASES: Array[String] = ["Linear", "InQuad", "OutQuad", "InOutQuad", "InSin
 	"InExpo", "OutExpo", "InOutExpo", "InCirc", "OutCirc", "InOutCirc", "InBack", "OutBack", "InOutBack",
 	"InElastic", "OutElastic", "InOutElastic", "InBounce", "OutBounce", "InOutBounce"]
 
-var ease_func: Callable  # Easing._ease(type, w)
+var ease_func: Callable  # Easing.apply_ease(type, w)
 var defs: Dictionary = {}
 var anims: Dictionary = {}  # track -> property -> [[start, duration, keys, easing, repeat]]
 var paths: Dictionary = {}  # the same for path animations
@@ -196,13 +196,10 @@ static func mix(into: Dictionary, prop: String, v: PackedFloat32Array) -> void:
 		into[prop] = v
 
 
+# the last event that has started; the lists are in time order, so big mod maps are searched by halves
 func _latest(list: Array, now: float) -> Array:
-	var found: Array = []
-	for ev in list:
-		if float(ev[0]) > now:
-			break
-		found = ev
-	return found
+	var after := list.bsearch_custom(now, func(value_now: float, ev: Array) -> bool: return value_now < float(ev[0]), false)
+	return [] if after == 0 else list[after - 1]
 
 
 # what a track's running animations say right now

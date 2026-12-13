@@ -7,7 +7,7 @@ extends RefCounted
 # The map format's easing types: 0 linear, then In / Out / InOut of Quad, Sine, Cubic, Quart,
 # Quint, Expo, Circ, Back, Elastic, Bounce (1-30). 100-102 are the game's own variants of the
 # last three InOut curves; the standard curves stand in for them.
-static func _ease(e: int, w: float) -> float:
+static func apply_ease(e: int, w: float) -> float:
 	if e >= 100:
 		e = [24, 27, 30][clampi(e - 100, 0, 2)]
 	if e <= 0 or e > 30 or w <= 0.0 or w >= 1.0:

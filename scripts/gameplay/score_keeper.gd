@@ -17,11 +17,11 @@ var failed := false
 var bombed := false  # a bomb was cut in this run
 
 
-func _multiplier(cmb: int) -> int:
+func multiplier(cmb: int) -> int:
 	return 1 if cmb < 2 else (2 if cmb < 6 else (4 if cmb < 14 else 8))
 
 
-func _update_pending(delta: float) -> void:
+func update_pending(delta: float) -> void:
 	for i in range(pending.size() - 1, -1, -1):
 		var p := pending[i]
 		p["age"] = float(p["age"]) + delta
@@ -36,11 +36,11 @@ func _update_pending(delta: float) -> void:
 			if int(p["kind"]) == Const.Kind.LINK:
 				total = 20
 			score += total * int(p["mult"])
-			game.effects._popup(p["pos"], str(total), Palette.COLORS[clampi(int(p["color"]), 0, 1)])
+			game.hud_view.add_points(total)
 			pending.remove_at(i)
 
 
-func _rank_for(s: int) -> String:
+func rank_for(s: int) -> String:
 	var p := 100.0 * float(s) / maxf(float(scorable), 1.0)
 	if p >= 90.0:
 		return "SS"

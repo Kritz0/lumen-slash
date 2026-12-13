@@ -25,12 +25,19 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="23_vc5cj"]
 [ext_resource type="Script" path="res://scripts/ui/keyboard_input.gd" id="24_nvyfr"]
 [ext_resource type="PackedScene" path="res://scenes/ui/vr_menu.tscn" id="25_ty1g6"]
+[ext_resource type="Script" path="res://scripts/gameplay/walls.gd" id="29_walls"]
+[ext_resource type="Script" path="res://scripts/gameplay/arcs.gd" id="30_arcs"]
+[ext_resource type="Script" path="res://scripts/debug/test_run.gd" id="27_test"]
+[ext_resource type="PackedScene" path="res://scenes/library/beatsaver_client.tscn" id="28_saver"]
 
 [node name="Main" type="Node3D" unique_id=1919704694]
 script = ExtResource("1_og1vs")
 
 [node name="Library" type="Node" parent="." unique_id=656451607]
 script = ExtResource("2_2wyq8")
+
+[node name="BeatSaver" parent="." node_paths=PackedStringArray("library") instance=ExtResource("28_saver")]
+library = NodePath("../Library")
 
 [node name="Timing" type="Node" parent="." unique_id=457002598]
 script = ExtResource("3_vxglm")
@@ -67,6 +74,12 @@ mats = Array[ShaderMaterial]([ExtResource("17_5poiv"), ExtResource("18_2cjbq")])
 bomb_mat = ExtResource("19_chjal")
 cube_mesh = ExtResource("20_cjqg0")
 
+[node name="Walls" type="Node3D" parent="Playfield"]
+script = ExtResource("29_walls")
+
+[node name="Arcs" type="Node3D" parent="Playfield"]
+script = ExtResource("30_arcs")
+
 [node name="Effects" type="Node3D" parent="." unique_id=1463487821]
 script = ExtResource("21_vchkt")
 
@@ -78,3 +91,6 @@ script = ExtResource("21_vchkt")
 script = ExtResource("24_nvyfr")
 
 [node name="VrMenu" parent="." unique_id=1208501305 instance=ExtResource("25_ty1g6")]
+
+[node name="TestRun" type="Node" parent="."]
+script = ExtResource("27_test")

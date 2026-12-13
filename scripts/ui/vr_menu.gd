@@ -36,19 +36,19 @@ func _curved_panel() -> ArrayMesh:
 	return mesh
 
 
-func _set_vr_menu_visible(on: bool) -> void:
+func set_vr_menu_visible(on: bool) -> void:
 	ui_quad.visible = on
 	if on:
 		for s in game.player.sabers:
 			s.visible = true
 	for p in vr_pointers:
 		p.visible = false  # shown per frame while a blade points at the menu
-	game.hud_view.vr_energy.visible = not on
+	game.hud_view.set_shown(not on)
 	xr_down = [false, false]
 	xr_click = [false, false]
 
 
-func _vr_scroll(delta: float) -> void:
+func vr_scroll(delta: float) -> void:
 	# Thumbstick up/down scrolls the list under the pointer (mouse wheel events).
 	scroll_t -= delta
 	for i in 2:
@@ -89,14 +89,14 @@ func _ui_event(i: int, pos: Vector2, pressed: bool, is_button: bool) -> void:
 	ui_last = pos
 
 
-func _update_vr_menu() -> void:
+func update_vr_menu() -> void:
 	var centre := ui_quad.global_position
 	var half_angle := Const.UI_QUAD.x / Const.UI_RADIUS * 0.5
 	if game.keyboard.blocks_menu():
 		_drop_pointers()
 		return
 	for i in 2:
-		var hand_xf := game.player._vr_saber_xf(i)  # point along the blade
+		var hand_xf := game.player.vr_saber_xf(i)  # point along the blade
 		var o := hand_xf.origin
 		var d := -hand_xf.basis.z.normalized()
 		var reach := 3.0

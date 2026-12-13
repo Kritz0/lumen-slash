@@ -11,7 +11,7 @@ extends Node
 var song_preview := false  # prev_player currently plays the excerpt of the clicked song
 
 
-func _play_song_preview() -> void:
+func play_song_preview() -> void:
 	if game.autoplay or game.state == Const.State.PLAYING or game.song.cur_data.is_empty() or prev_player == null:
 		return
 	prev_player.stream = game.song.cur_data["audio"]
@@ -22,7 +22,7 @@ func _play_song_preview() -> void:
 	game.browser.browse_prev.text = "Stop preview"
 
 
-func _end_song_preview() -> void:
+func end_song_preview() -> void:
 	# one 15 second excerpt, then silence
 	if not song_preview:
 		return
@@ -60,25 +60,25 @@ func _make_puff() -> AudioStreamWAV:
 	return w
 
 
-func _stop_preview() -> void:
+func stop_preview() -> void:
 	song_preview = false
 	prev_player.stop()
 	game.browser.browse_prev.disabled = true
 
 
-func _toggle_preview() -> void:
+func toggle_preview() -> void:
 	if prev_player.playing:
 		song_preview = false
 		prev_player.stop()
 		game.browser.browse_prev.text = "Play preview"
 	elif not game.song.cur_data.is_empty() and prev_player.stream == game.song.cur_data.get("audio"):
-		_play_song_preview()
+		play_song_preview()
 	elif prev_player.stream:
 		prev_player.play()
 		game.browser.browse_prev.text = "Stop preview"
 
 
-func _on_preview_done(stream: AudioStream, err: String) -> void:
+func on_preview_done(stream: AudioStream, err: String) -> void:
 	if err != "" or stream == null:
 		game.browser.browse_status.text = err
 		game.browser.browse_prev.disabled = true
@@ -94,8 +94,8 @@ func _on_preview_done(stream: AudioStream, err: String) -> void:
 	game.browser.browse_status.text = "Preview playing"
 
 
-func _update_muffle(delta: float) -> void:
-	var on := game.playfield.in_wall and game.state == Const.State.PLAYING and not game.paused
+func update_muffle(delta: float) -> void:
+	var on := game.playfield.walls.inside and game.state == Const.State.PLAYING and not game.paused
 	var goal := 1.0 if on else 0.0
 	if muffle == goal:
 		return

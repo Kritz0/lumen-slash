@@ -24,25 +24,25 @@ var tip_vel: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var head := Vector2(0, 1.7)
 
 
-func _update_head() -> void:
+func update_head() -> void:
 	var hp := cam.global_position
 	head = Vector2(hp.x, hp.y)
 
 
-func _update_sabers(delta: float) -> void:
+func update_sabers(delta: float) -> void:
 	for c in 2:
-		sabers[c].global_transform = _vr_saber_xf(c)
+		sabers[c].global_transform = vr_saber_xf(c)
 	for c in 2:
-		var tip := _tip(c)
+		var tip := blade_tip(c)
 		base_prev[c] = _base_last[c]
-		_base_last[c] = _base(c)
+		_base_last[c] = blade_base(c)
 		seg_tip_prev[c] = tip_prev[c]
 		tip_vel[c] = tip_vel[c].lerp((tip - tip_prev[c]) / maxf(delta, 0.0001), 0.6)
 		tip_prev[c] = tip
 		var hist: Array = trail_hist[c]
 		# the trail ends where the visible blade ends (the hit test reaches a bit further)
-		var blade_end := _base(c) - sabers[c].global_transform.basis.z.normalized() * (Const.BLADE_LEN + 0.065)
-		hist.append([_base(c).lerp(blade_end, 0.12), blade_end])
+		var blade_end := blade_base(c) - sabers[c].global_transform.basis.z.normalized() * (Const.BLADE_LEN + 0.065)
+		hist.append([blade_base(c).lerp(blade_end, 0.12), blade_end])
 		while hist.size() > 22:
 			hist.pop_front()
 		if not sabers[c].visible:
@@ -52,7 +52,7 @@ func _update_sabers(delta: float) -> void:
 var touch_t: Array[float] = [0.0, 0.0]
 
 
-func _buzz(ctrl: XRController3D, strength: float, seconds: float) -> void:
+func buzz(ctrl: XRController3D, strength: float, seconds: float) -> void:
 	if Settings.vib_vol > 0.0:
 		ctrl.trigger_haptic_pulse("haptic", 0.0, strength * Settings.vib_vol, seconds, 0.0)
 
@@ -65,7 +65,7 @@ func _update_touch(delta: float) -> void:
 	if clash > 0.0:
 		amp = [clash, clash]
 	if game.state == Const.State.PLAYING and not game.paused:
-		for a in game.playfield.live_arcs:
+		for a in game.playfield.arcs.live:
 			var t0 := float(a["t0"])
 			var t1 := float(a["t1"])
 			if game.song_t < t0 - 0.05 or game.song_t > t1 + 0.05:
@@ -80,7 +80,7 @@ func _update_touch(delta: float) -> void:
 				if Settings.mode != 2 and c != color:
 					continue
 				for i in pts.size() - 1:
-					var p := Geometry3D.get_closest_points_between_segments(game.timing._loc(_base(c), float(a.get("yaw", 0.0))), game.timing._loc(_tip(c), float(a.get("yaw", 0.0))), pts[i] + shift, pts[i + 1] + shift)
+					var p := Geometry3D.get_closest_points_between_segments(game.timing.lane_from_world(blade_base(c), float(a.get("yaw", 0.0))), game.timing.lane_from_world(blade_tip(c), float(a.get("yaw", 0.0))), pts[i] + shift, pts[i + 1] + shift)
 					if p[0].distance_to(p[1]) < 0.55:
 						amp[c] = maxf(amp[c], strength)
 						break
@@ -88,7 +88,7 @@ func _update_touch(delta: float) -> void:
 		touch_t[c] -= delta
 		if amp[c] > 0.0 and touch_t[c] <= 0.0:
 			touch_t[c] = 0.05
-			_buzz(xr_ctrl[c], amp[c], 0.07)
+			buzz(xr_ctrl[c], amp[c], 0.07)
 
 
 func _blade_clash(delta: float) -> float:
@@ -98,10 +98,10 @@ func _blade_clash(delta: float) -> float:
 		return 0.0
 	for k in range(1, 5):  # sub-steps, so fast crossings between two frames count too
 		var f := float(k) / 4.0
-		var a0 := base_prev[0].lerp(_base(0), f)
-		var b0 := seg_tip_prev[0].lerp(_tip(0), f)
-		var a1 := base_prev[1].lerp(_base(1), f)
-		var b1 := seg_tip_prev[1].lerp(_tip(1), f)
+		var a0 := base_prev[0].lerp(blade_base(0), f)
+		var b0 := seg_tip_prev[0].lerp(blade_tip(0), f)
+		var a1 := base_prev[1].lerp(blade_base(1), f)
+		var b1 := seg_tip_prev[1].lerp(blade_tip(1), f)
 		var cl := Geometry3D.get_closest_points_between_segments(a0.lerp(b0, 0.1), b0, a1.lerp(b1, 0.1), b1)
 		if cl[0].distance_to(cl[1]) >= TOUCH:
 			continue
@@ -112,8 +112,8 @@ func _blade_clash(delta: float) -> float:
 		# relative speed of the two blade points that touch
 		var s0 := clampf((cl[0] - a0).dot(b0 - a0) / maxf((b0 - a0).length_squared(), 0.0001), 0.0, 1.0)
 		var s1 := clampf((cl[1] - a1).dot(b1 - a1) / maxf((b1 - a1).length_squared(), 0.0001), 0.0, 1.0)
-		var v0 := _base(0).lerp(_tip(0), s0) - base_prev[0].lerp(seg_tip_prev[0], s0)
-		var v1 := _base(1).lerp(_tip(1), s1) - base_prev[1].lerp(seg_tip_prev[1], s1)
+		var v0 := blade_base(0).lerp(blade_tip(0), s0) - base_prev[0].lerp(seg_tip_prev[0], s0)
+		var v1 := blade_base(1).lerp(blade_tip(1), s1) - base_prev[1].lerp(seg_tip_prev[1], s1)
 		var speed := (v0 - v1).length() / maxf(delta, 0.001)
 		if speed < 0.2:
 			return 0.0
@@ -121,7 +121,7 @@ func _blade_clash(delta: float) -> float:
 	return 0.0
 
 
-func _vr_saber_xf(c: int) -> Transform3D:
+func vr_saber_xf(c: int) -> Transform3D:
 	# Controller pose plus the per-hand saber calibration (same in game and in the menu).
 	var cal := Settings.sab_cal[c]
 	var rot := Basis.from_euler(Vector3(deg_to_rad(cal.x), deg_to_rad(cal.y), 0.0))
@@ -129,11 +129,11 @@ func _vr_saber_xf(c: int) -> Transform3D:
 	return Transform3D(cx.basis * rot, cx * (rot * Vector3(0, 0, cal.z)))
 
 
-func _base(c: int) -> Vector3:
+func blade_base(c: int) -> Vector3:
 	return sabers[c].global_position
 
 
-func _tip(c: int) -> Vector3:
+func blade_tip(c: int) -> Vector3:
 	return sabers[c].global_position - sabers[c].global_transform.basis.z.normalized() * (Const.BLADE_LEN + 0.14)
 
 
@@ -155,7 +155,7 @@ func _draw_trail(c: int) -> void:
 	im.surface_end()
 
 
-func _path_len(c: int) -> float:
+func path_len(c: int) -> float:
 	var h: Array = trail_hist[c]
 	var total := 0.0
 	for i in range(1, h.size()):

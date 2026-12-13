@@ -20,7 +20,7 @@ func _head_note(t: float, h: Dictionary) -> Dictionary:
 
 
 # a fake or untouchable object: shown, never judged
-func _inert(n: Dictionary) -> bool:
+func is_inert(n: Dictionary) -> bool:
 	var mod: Variant = n.get("mod")
 	return mod != null and (bool((mod as Dictionary).get("fake", false)) or bool((mod as Dictionary).get("ghost", false)))
 
@@ -46,7 +46,7 @@ func build(m: Dictionary) -> void:
 	for e in m.get("colorNotes", []):
 		var idx := int(e.get("i", 0))
 		var dd: Dictionary = cd[idx] if idx < cd.size() else {}
-		raw.append({"t": game.timing._sec(float(e["b"])), "x": float(dd.get("x", 0)), "y": float(dd.get("y", 0)), "a": float(dd.get("a", 0.0)), "col": dd.get("col"), "mod": dd.get("mod"),
+		raw.append({"t": game.timing.beat_to_sec(float(e["b"])), "x": float(dd.get("x", 0)), "y": float(dd.get("y", 0)), "a": float(dd.get("a", 0.0)), "col": dd.get("col"), "mod": dd.get("mod"),
 			"c": 1 if game.song.song_mode == "OneSaber" else int(dd.get("c", 0)), "d": int(dd.get("d", 0)), "kind": Const.Kind.NOTE, "node": null, "scale": 1.0})
 	for r in raw:
 		notes.append(r.duplicate())
@@ -54,7 +54,7 @@ func build(m: Dictionary) -> void:
 	for e in m.get("bombNotes", []):
 		var idx := int(e.get("i", 0))
 		var dd: Dictionary = bd[idx] if idx < bd.size() else {}
-		notes.append({"t": game.timing._sec(float(e["b"])), "x": float(dd.get("x", 0)), "y": float(dd.get("y", 0)),
+		notes.append({"t": game.timing.beat_to_sec(float(e["b"])), "x": float(dd.get("x", 0)), "y": float(dd.get("y", 0)),
 			"c": 0, "d": 8, "kind": Const.Kind.BOMB, "node": null, "scale": 1.0, "col": dd.get("col"), "mod": dd.get("mod")})
 	var chd: Array = m.get("chainsData", [])
 	for e in m.get("chains", []):
@@ -64,12 +64,12 @@ func build(m: Dictionary) -> void:
 		var h: Dictionary = _note_end(cd[head_i])
 		var dd: Dictionary = chd[int(e.get("ci", 0))] if int(e.get("ci", 0)) < chd.size() else {}
 		var links := maxi(int(dd.get("c", 3)) - 1, 1)
-		var t0 := game.timing._sec(float(e["hb"]))
-		var t1 := game.timing._sec(float(e["tb"]))
-		var p0 := game.timing._grid_pos(float(h["x"]), float(h["y"]))
-		var p1 := game.timing._grid_pos(float(dd.get("tx", h["x"])), float(dd.get("ty", h["y"])))
+		var t0 := game.timing.beat_to_sec(float(e["hb"]))
+		var t1 := game.timing.beat_to_sec(float(e["tb"]))
+		var p0 := game.timing.grid_pos(float(h["x"]), float(h["y"]))
+		var p1 := game.timing.grid_pos(float(dd.get("tx", h["x"])), float(dd.get("ty", h["y"])))
 		# the chain curves out of the head's cut direction; "s" squeezes it along that curve
-		var cut_dir := game.timing._dir(h)
+		var cut_dir := game.timing.cut_dir(h)
 		if cut_dir == Vector2.ZERO:
 			cut_dir = Vector2(0, -1)
 		var ctrl := p0 + cut_dir * p0.distance_to(p1) * 0.5
@@ -98,17 +98,17 @@ func build(m: Dictionary) -> void:
 	var cmb := 0
 	var max_total := 0
 	for n in notes:
-		if int(n["kind"]) == Const.Kind.BOMB or _inert(n):
+		if int(n["kind"]) == Const.Kind.BOMB or is_inert(n):
 			continue
 		cmb += 1
-		var mult := game.tally._multiplier(cmb)
+		var mult := game.tally.multiplier(cmb)
 		max_total += (115 if int(n["kind"]) == Const.Kind.NOTE else 20) * mult
 	game.tally.scorable = max_total
 	var od: Array = m.get("obstaclesData", [])
 	for e in m.get("obstacles", []):
 		var idx := int(e.get("i", 0))
 		var dd: Dictionary = od[idx] if idx < od.size() else {}
-		walls.append({"t": game.timing._sec(float(e["b"])), "dur": game.timing._sec(float(e["b"]) + float(dd.get("d", 1.0))) - game.timing._sec(float(e["b"])),
+		walls.append({"t": game.timing.beat_to_sec(float(e["b"])), "dur": game.timing.beat_to_sec(float(e["b"]) + float(dd.get("d", 1.0))) - game.timing.beat_to_sec(float(e["b"])),
 			"x": float(dd.get("x", 0)), "y": float(dd.get("y", 0)), "col": dd.get("col"),
 			"w": float(dd.get("w", 1)), "h": float(dd.get("h", 5)), "node": null, "mod": dd.get("mod")})
 	walls.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["t"]) < float(b["t"]))
@@ -120,10 +120,10 @@ func build(m: Dictionary) -> void:
 		if da.has("h"):
 			head = _arc_end(da["h"])
 			tail = _arc_end(da["t"])
-		else:  # v4: the ends are notes of the map
-			var hi := int(e.get("hi", -1))
-			var ti := int(e.get("ti", -1))
-			if hi < 0 or ti < 0 or hi >= cd.size() or ti >= cd.size():
+		else:  # v4: the ends are note entries of the map; a 0 is left out of the file
+			var hi := int(e.get("hi", 0))
+			var ti := int(e.get("ti", 0))
+			if hi >= cd.size() or ti >= cd.size():
 				continue
 			head = _note_end(cd[hi])
 			tail = _note_end(cd[ti])
@@ -131,11 +131,11 @@ func build(m: Dictionary) -> void:
 		if arc_mod == null or (arc_mod as Dictionary).is_empty():
 			arc_mod = head.get("mod")
 		arcs.append({"mod": arc_mod, "h": head, "t": tail, "hm": float(da.get("m", 1.0)), "tm": float(da.get("tm", 1.0)),
-			"mode": int(da.get("mode", da.get("a", 0))), "t0": game.timing._sec(float(e["hb"])), "t1": game.timing._sec(float(e["tb"])), "node": null})
+			"mode": int(da.get("mode", da.get("a", 0))), "t0": game.timing.beat_to_sec(float(e["hb"])), "t1": game.timing.beat_to_sec(float(e["tb"])), "node": null})
 	arcs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["t0"]) < float(b["t0"]))
 	for a in arcs:  # an arc that starts on a block only comes alive when that block is cut
 		var first_block := _head_note(float(a["t0"]), a["h"])
-		if not first_block.is_empty() and not _inert(first_block):
+		if not first_block.is_empty() and not is_inert(first_block):
 			if not first_block.has("arcs"):
 				first_block["arcs"] = []
 			first_block["arcs"].append(a)

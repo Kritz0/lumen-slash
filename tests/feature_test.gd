@@ -7,4 +7,9 @@ func _initialize() -> void:
 
 
 func _start() -> void:
-	root.add_child((load("res://tests/feature_checks.gd") as GDScript).new())
+	var script := load("res://tests/feature_checks.gd") as GDScript
+	if script == null or not script.can_instantiate():  # a broken script must end the run, not hang it
+		printerr("res://tests/feature_checks.gd does not load")
+		quit(1)
+		return
+	root.add_child(script.new())

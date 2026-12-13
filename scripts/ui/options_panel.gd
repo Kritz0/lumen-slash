@@ -17,8 +17,8 @@ extends PanelContainer
 
 func _cycle_mode() -> void:
 	Settings.mode = 0 if Settings.mode == 2 else 2
-	game._apply_settings()
-	Settings._save_settings()
+	game.apply_settings()
+	Settings.save_settings()
 
 
 func _ready() -> void:
@@ -49,9 +49,22 @@ func _toggle_beta() -> void:
 	if update.state == update.DOWNLOADING:
 		return
 	Settings.beta = not Settings.beta
-	Settings._save_settings()
+	Settings.save_settings()
 	_show_beta()
 	update.check()
+
+# the texts next to the sliders and on the switches
+func show_values() -> void:
+	vol_value.text = "%d%%" % int(Settings.music_vol * 100.0)
+	mode_button.text = "Any color: %s" % ("on" if Settings.mode == 2 else "off")
+	nofail_button.text = "No fail: %s" % ("on" if Settings.no_fail else "off")
+	bombfail_button.text = "Bomb ends song: %s" % ("on" if Settings.bomb_fail else "off")
+	deco_button.text = "Decor & particles: %s" % ("on" if Settings.deco_on else "off")
+	option_labels["lights"].text = "%d%%" % roundi(Settings.light_user * 100.0)
+	option_labels["effects"].text = "%d%%" % roundi(Settings.sfx_vol * 100.0)
+	option_labels["vibration"].text = "%d%%" % roundi(Settings.vib_vol * 100.0)
+	option_labels["speed"].text = "%d%%" % roundi(Settings.practice * 100.0)
+	option_labels["offset"].text = "%+d ms" % roundi(Settings.audio_offset)
 
 
 func _show_beta() -> void:
@@ -65,8 +78,8 @@ func _on_slider(slider: HSlider, store: Callable) -> void:
 
 
 func _changed() -> void:
-	game._apply_settings()
-	Settings._save_settings()
+	game.apply_settings()
+	Settings.save_settings()
 
 
 # puts the saved values on the sliders without saving them again

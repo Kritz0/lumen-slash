@@ -22,7 +22,7 @@ var sab_cal: Array[Vector3] = [Vector3(37.7, -10.6, 0.17), Vector3(42.4, 6.7, 0.
 const SETTINGS_PATH := "user://settings.cfg"
 
 
-func _load_settings() -> void:
+func load_settings() -> void:
 	# first start of an exported version: take over the settings and highscores packed with it
 	var packed := OS.get_executable_path().get_base_dir().path_join("settings.cfg")
 	if OS.has_feature("template") and not FileAccess.file_exists(SETTINGS_PATH) and FileAccess.file_exists(packed):
@@ -49,7 +49,7 @@ func _load_settings() -> void:
 			highs = hv
 
 
-func _save_settings() -> void:
+func save_settings() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("audio", "music", music_vol)
 	cf.set_value("audio", "sfx", sfx_on)

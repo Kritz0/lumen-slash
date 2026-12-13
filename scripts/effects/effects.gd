@@ -1,20 +1,19 @@
 class_name Effects
 extends Node3D
 
-## Short effects: cut halves, sparks, bomb blast, score numbers. Scenes in scenes/effects.
+## Short effects: cut halves, sparks, bomb blast. Scenes in scenes/effects.
 
 const CUT_SPARKS := preload("res://scenes/effects/cut_sparks.tscn")
 const BAD_CUT := preload("res://scenes/effects/bad_cut.tscn")
 const BOMB_SPARKS := preload("res://scenes/effects/bomb_sparks.tscn")
 const BOMB_GLOW := preload("res://scenes/effects/bomb_glow.tscn")
-const SCORE_POPUP := preload("res://scenes/effects/score_popup.tscn")
 
 @onready var game: Game = Game.instance
 
 var debris: Array[Dictionary] = []
 
 
-func _spawn_slice(pos: Vector3, c: int, swing: Vector2, scale_mul: float = 1.0) -> void:
+func spawn_slice(pos: Vector3, c: int, swing: Vector2, scale_mul: float = 1.0) -> void:
 	var ang := atan2(swing.y, swing.x)
 	for s in [-1.0, 1.0]:
 		var piece := Node3D.new()
@@ -57,7 +56,7 @@ func _spawn_slice(pos: Vector3, c: int, swing: Vector2, scale_mul: float = 1.0) 
 	get_tree().create_timer(0.8).timeout.connect(p.queue_free)
 
 
-func _update_debris(delta: float) -> void:
+func update_debris(delta: float) -> void:
 	for i in range(debris.size() - 1, -1, -1):
 		var d := debris[i]
 		var node: Node3D = d["node"]
@@ -74,7 +73,7 @@ func _update_debris(delta: float) -> void:
 
 
 # what is left of a bomb: a short orange glow and flying sparks
-func _spawn_blast(pos: Vector3) -> void:
+func spawn_blast(pos: Vector3) -> void:
 	var glow := BOMB_GLOW.instantiate() as MeshInstance3D
 	var look := glow.material_override.duplicate() as StandardMaterial3D
 	glow.material_override = look
@@ -91,22 +90,9 @@ func _spawn_blast(pos: Vector3) -> void:
 	get_tree().create_timer(0.8).timeout.connect(sparks.queue_free)
 
 
-func _spawn_bad_cut(pos: Vector3) -> void:
+func spawn_bad_cut(pos: Vector3) -> void:
 	var p := BAD_CUT.instantiate() as CPUParticles3D
 	p.position = pos
 	add_child(p)
 	p.emitting = true
 	get_tree().create_timer(0.7).timeout.connect(p.queue_free)
-
-
-func _popup(pos: Vector3, text: String, col: Color) -> void:
-	var l := SCORE_POPUP.instantiate() as Label3D
-	l.text = text
-	l.modulate = col.lerp(Color.WHITE, 0.5)
-	l.position = Vector3(pos.x, pos.y + 0.2, minf(pos.z, 0.4))
-	add_child(l)
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(l, "position:y", l.position.y + 0.6, 0.6)
-	tw.tween_property(l, "modulate:a", 0.0, 0.6)
-	tw.chain().tween_callback(l.queue_free)

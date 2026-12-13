@@ -1,33 +1,128 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hqnrr"]
-[ext_resource type="Material" path="res://assets/materials/energy_bar.tres" id="2_bo48s"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Material" path="res://assets/materials/hud_line.tres" id="2_line"]
+[ext_resource type="Material" path="res://assets/materials/hud_back.tres" id="3_back"]
+[ext_resource type="Material" path="res://assets/materials/hud_fill.tres" id="4_fill"]
+[ext_resource type="Shader" path="res://shaders/hud_ring.gdshader" id="5_ring"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_8qguk"]
-size = Vector3(1, 0.06, 0.02)
+[sub_resource type="QuadMesh" id="QuadMesh_line"]
+size = Vector2(0.4, 0.004)
 
-[node name="Hud" type="Node3D" unique_id=1759392949]
-script = ExtResource("1_hqnrr")
+[sub_resource type="QuadMesh" id="QuadMesh_ring"]
+size = Vector2(0.34, 0.34)
 
-[node name="Combo" type="Label3D" parent="." unique_id=1631119445]
-transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -3.1, 2.1, -7)
-pixel_size = 0.012
-font_size = 64
-outline_size = 8
+[sub_resource type="QuadMesh" id="QuadMesh_energy"]
+size = Vector2(0.9, 0.018)
 
-[node name="Score" type="Label3D" parent="." unique_id=1452336743]
-transform = Transform3D(0.95105654, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.95105654, 3.1, 2.1, -7)
-pixel_size = 0.012
-font_size = 64
-outline_size = 8
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ring"]
+render_priority = 10
+shader = ExtResource("5_ring")
 
-[node name="Energy" type="MeshInstance3D" parent="." unique_id=1630589865]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -7)
+[node name="Hud" type="Node3D"]
+script = ExtResource("1_hud")
+
+[node name="View" type="Node3D" parent="."]
 visible = false
-material_override = ExtResource("2_bo48s")
-mesh = SubResource("BoxMesh_8qguk")
 
-[node name="Countdown" type="Label3D" parent="." unique_id=190177232]
+[node name="Left" type="Node3D" parent="View"]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, -0.82, -0.04, -2.2)
+
+[node name="LineTop" type="MeshInstance3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
+material_override = ExtResource("2_line")
+mesh = SubResource("QuadMesh_line")
+
+[node name="Caption" type="Label3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148, 0)
+pixel_size = 0.0017
+text = "COMBO"
+font_size = 40
+outline_size = 6
+modulate = Color(0.92, 0.95, 1, 0.6)
+outline_modulate = Color(0, 0, 0, 0.35)
+no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
+
+[node name="Combo" type="Label3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034, 0)
+pixel_size = 0.0017
+text = "0"
+font_size = 88
+outline_size = 6
+modulate = Color(0.92, 0.95, 1, 0.8)
+outline_modulate = Color(0, 0, 0, 0.35)
+no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
+
+[node name="LineBottom" type="MeshInstance3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.064, 0)
+material_override = ExtResource("2_line")
+mesh = SubResource("QuadMesh_line")
+
+[node name="Score" type="Label3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.146, 0)
+pixel_size = 0.0017
+text = "0"
+font_size = 58
+outline_size = 6
+modulate = Color(0.92, 0.95, 1, 0.75)
+outline_modulate = Color(0, 0, 0, 0.35)
+no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
+
+[node name="Gains" type="Node3D" parent="View/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.29, 0)
+
+[node name="Multiplier" type="Node3D" parent="View"]
+transform = Transform3D(0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, 0.9396926, 0.82, -0.02, -2.2)
+
+[node name="Ring" type="MeshInstance3D" parent="View/Multiplier"]
+material_override = SubResource("ShaderMaterial_ring")
+mesh = SubResource("QuadMesh_ring")
+
+[node name="Value" type="Label3D" parent="View/Multiplier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+pixel_size = 0.0017
+text = "x1"
+font_size = 72
+outline_size = 6
+modulate = Color(0.92, 0.95, 1, 0.8)
+outline_modulate = Color(0, 0, 0, 0.35)
+no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
+
+[node name="Energy" type="Node3D" parent="View"]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, -0.82, -2.1)
+
+[node name="Back" type="MeshInstance3D" parent="View/Energy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("3_back")
+mesh = SubResource("QuadMesh_energy")
+
+[node name="Fill" type="MeshInstance3D" parent="View/Energy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("4_fill")
+mesh = SubResource("QuadMesh_energy")
+
+[node name="GainTemplate" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+pixel_size = 0.0017
+text = "+115"
+font_size = 40
+outline_size = 6
+modulate = Color(0.92, 0.95, 1, 0.55)
+outline_modulate = Color(0, 0, 0, 0.35)
+no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
+
+[node name="Countdown" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -2.2)
 visible = false
 pixel_size = 0.004

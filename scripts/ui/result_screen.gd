@@ -9,5 +9,5 @@ extends CenterContainer
 
 
 func _ready() -> void:
-	%PlayAgain.pressed.connect(func() -> void: game._start(game.diff_name))
-	%ResultBack.pressed.connect(func() -> void: game._back_to_menu())
+	%PlayAgain.pressed.connect(func() -> void: game.start_song(game.diff_name))
+	%ResultBack.pressed.connect(func() -> void: game.back_to_menu())

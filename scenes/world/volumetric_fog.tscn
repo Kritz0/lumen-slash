@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/volumetric_fog.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/fog_layer.gdshader" id="2"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="noise_texture"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("noise")
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/noise = SubResource("noise_texture")
+
+[sub_resource type="QuadMesh" id="sheet"]
+size = Vector2(16, 10)
+
+[sub_resource type="MultiMesh" id="sheets"]
+transform_format = 1
+mesh = SubResource("sheet")
+
+[node name="VolumetricFog" type="MultiMeshInstance3D"]
+material_override = SubResource("material")
+cast_shadow = 0
+multimesh = SubResource("sheets")
+script = ExtResource("1")

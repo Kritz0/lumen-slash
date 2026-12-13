@@ -20,7 +20,7 @@ var light_on := false
 
 # ---------------------------------------------------------------- light show (events from the map)
 
-func _load_lights(events: Array) -> void:
+func load_lights(events: Array) -> void:
 	light_tracks = [[], [], [], [], [], []]
 	light_idx = [-1, -1, -1, -1, -1, -1]
 	ring_kicks = []
@@ -30,7 +30,7 @@ func _load_lights(events: Array) -> void:
 	light_gain = 1.0
 	var spare: Dictionary = {6: [], 7: [], 10: [], 11: []}  # extra lanes of some environments
 	for e in events:
-		var t := game.timing._sec(float(e[0]))
+		var t := game.timing.beat_to_sec(float(e[0]))
 		var type := int(e[1])
 		var colour: Variant = e[4] if e.size() > 4 else null
 		var extra: Dictionary = e[5] if e.size() > 5 else {}
@@ -53,7 +53,7 @@ func _load_lights(events: Array) -> void:
 
 # Maps with no or hardly any light signals get a show made from their blocks and the beat.
 # A map that brings its own lights stays exactly as its mapper built it.
-func _auto_lights() -> void:
+func auto_lights() -> void:
 	if game.chart.notes.is_empty():
 		return
 	var own := 0
@@ -61,8 +61,8 @@ func _auto_lights() -> void:
 		for e in light_tracks[g]:
 			if int(e[1]) > 0:
 				own += 1
-	var first := game.timing._beat_at(float(game.chart.notes[0]["t"]))
-	var last := game.timing._beat_at(float(game.chart.notes[-1]["t"]))
+	var first := game.timing.beat_at(float(game.chart.notes[0]["t"]))
+	var last := game.timing.beat_at(float(game.chart.notes[-1]["t"]))
 	if own >= maxi(8, int((last - first) / 16.0)):  # at least one signal every four bars
 		return
 	for g in 5:
@@ -84,7 +84,7 @@ func _auto_lights() -> void:
 	# how busy each bar is, compared with the whole map
 	var bars: Dictionary = {}
 	for h in hits:
-		var bar := int(floorf(game.timing._beat_at(float(h[0])) / 4.0))
+		var bar := int(floorf(game.timing.beat_at(float(h[0])) / 4.0))
 		bars[bar] = int(bars.get(bar, 0)) + 1
 	var usual := float(hits.size()) / float(maxi(bars.size(), 1))
 	# every block moment flashes the centre and the laser of its side
@@ -93,7 +93,7 @@ func _auto_lights() -> void:
 	for h in hits:
 		var t := float(h[0])
 		var both := int(h[1]) == 3
-		var strength := clampf(float(bars.get(int(floorf(game.timing._beat_at(t) / 4.0)), 0)) / maxf(usual, 1.0), 0.6, 1.25)
+		var strength := clampf(float(bars.get(int(floorf(game.timing.beat_at(t) / 4.0)), 0)) / maxf(usual, 1.0), 0.6, 1.25)
 		if t - last_flash >= 0.9:
 			light_tracks[4].append([t, 10 if both else (2 if int(h[1]) == 2 else 6), 0.3 * strength, null])
 			last_flash = t
@@ -104,7 +104,7 @@ func _auto_lights() -> void:
 	# every bar: back light and rings change colour; quiet stretches stay dimmed
 	var from_bar := int(floorf(first / 4.0))
 	for bar in range(from_bar, int(floorf(last / 4.0)) + 1):
-		var t := game.timing._sec(float(bar) * 4.0)
+		var t := game.timing.beat_to_sec(float(bar) * 4.0)
 		var busy := float(bars.get(bar, 0)) / maxf(usual, 1.0)
 		var right := bar % 2 == 0
 		light_tracks[0].append([t, (3 if right else 7) if busy > 0.25 else (1 if right else 5),
@@ -119,19 +119,19 @@ func _auto_lights() -> void:
 	print("automatic lights: the map brings %d light signals" % own)
 
 
-func _has_lights() -> bool:
+func has_lights() -> bool:
 	for g in 5:
 		if not light_tracks[g].is_empty():
 			return true
 	return false
 
 
-func _set_light_mode(on: bool) -> void:
+func set_light_mode(on: bool) -> void:
 	if on == light_on:
 		return
 	light_on = on
 	if not on:
-		game.world._runway_flash(Color.WHITE, 0.0)
+		game.world.runway_flash(Color.WHITE, 0.0)
 	for entry in game.world.light_nodes:
 		(entry[0] as MeshInstance3D).material_override = light_mats[entry[2]] if on else entry[1]
 	# octagonal rings during a light show, so their turning can be seen
@@ -140,7 +140,7 @@ func _set_light_mode(on: bool) -> void:
 		r.basis = Basis(Vector3.RIGHT, PI / 2.0)
 
 
-func _side_speed(side: int) -> float:
+func side_speed(side: int) -> float:
 	var v := -1
 	for e in speed_events[side]:
 		if float(e[0]) > game.song_t:
@@ -168,7 +168,7 @@ func _light_idx(g: int) -> int:
 	return i
 
 
-func _update_lights() -> void:
+func update_lights() -> void:
 	var bi := _light_idx(5)
 	var boost := bi >= 0 and int(light_tracks[5][bi][1]) > 0
 	var now_colors: Array = []
@@ -198,7 +198,7 @@ func _update_lights() -> void:
 			var w := clampf((game.song_t - from) / maxf(float(nxt[0]) - from, 0.001), 0.0, 1.0)
 			var fade: Dictionary = nxt[4] if nxt.size() > 4 else {}
 			if fade.has("easing"):
-				w = Easing._ease(maxi(ModTracks.ease_index(str(fade["easing"])), 0), w)
+				w = Easing.apply_ease(maxi(ModTracks.ease_index(str(fade["easing"])), 0), w)
 			var goal: Color = _event_color(int(nxt[1]), boost) if nxt[3] == null else nxt[3]
 			if str(fade.get("lerpType", "")) == "HSV":
 				col = Color.from_hsv(lerpf(col.h, goal.h, w), lerpf(col.s, goal.s, w), lerpf(col.v, goal.v, w))
@@ -218,8 +218,8 @@ func _update_lights() -> void:
 			var flash := 0.0
 			if i >= 0 and int(track[i][1]) > 0:
 				flash = exp(-maxf(game.song_t - float(track[i][0]), 0.0) * 3.0) * clampf(float(track[i][2]), 0.0, 1.0)
-			game.world._runway_flash(col, flash * light_gain * Settings.light_user)
-			game.world._effects_light(col, flash, clampf(level, 0.0, 1.0))
+			game.world.runway_flash(col, flash * light_gain * Settings.light_user)
+			game.world.effects_light(col, flash, clampf(level, 0.0, 1.0))
 		if g == 0:
 			game.world.haze.modulate = Color(col.r, col.g, col.b, (0.12 + 0.6 * shown) * light_gain)
 	if stage:
@@ -259,7 +259,7 @@ func _ring_zoom() -> float:
 
 
 # scenery and spotlights that come with the map
-func _load_stage(m: Dictionary) -> void:
+func load_stage(m: Dictionary) -> void:
 	if stage == null:
 		stage = Stage.new()
 		add_child(stage)
@@ -269,7 +269,7 @@ func _load_stage(m: Dictionary) -> void:
 	if items is Array and not (items as Array).is_empty():
 		var built: int = stage.build_scenery(items, named if named is Dictionary else {})
 		print("STAGE %d pieces from the map" % built)
-	var keys: Array = m.get("spins", []).map(func(k: Array) -> Array: return [game.timing._sec(float(k[0])), k[1], k[2], k[3], k[4], k[5]])
+	var keys: Array = m.get("spins", []).map(func(k: Array) -> Array: return [game.timing.beat_to_sec(float(k[0])), k[1], k[2], k[3], k[4], k[5]])
 	stage.build_spots(keys)
 
 

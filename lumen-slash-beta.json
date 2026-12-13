@@ -1,0 +1,14 @@
+{
+    "schema":  "framedrop.install/v1",
+    "name":  "Lumen Slash Beta",
+    "version":  "1.1.1.2",
+    "files":  [
+                  {
+                      "url":  "https://raw.githubusercontent.com/Kritz0/lumen-slash/dist/LumenSlash-beta-1.1.1.2-linux-arm64.zip",
+                      "sha256":  "831400bc4a01719a0a481f76ede8648b4597bb8cf5ac3802f3cfca388dfd0f23"
+                  }
+              ],
+    "frameport":  {
+                      "description":  "VR rhythm game: cut the blocks to the beat."
+                  }
+}

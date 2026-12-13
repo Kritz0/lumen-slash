@@ -16,8 +16,8 @@ var tele_ev: FileAccess
 var tele_n := 0
 
 
-func _tele_open() -> void:
-	_tele_close()
+func tele_open() -> void:
+	tele_close()
 	tele_f = FileAccess.open("user://vr_frames.csv", FileAccess.WRITE)
 	tele_ev = FileAccess.open("user://vr_events.csv", FileAccess.WRITE)
 	if tele_f == null or tele_ev == null:
@@ -28,7 +28,7 @@ func _tele_open() -> void:
 	tele_n = 0
 
 
-func _tele_close() -> void:
+func tele_close() -> void:
 	if tele_f:
 		tele_f.close()
 		tele_f = null
@@ -37,7 +37,7 @@ func _tele_close() -> void:
 		tele_ev = null
 
 
-func _tele_frame() -> void:
+func tele_frame() -> void:
 	if tele_f == null:
 		return
 	var h := game.player.cam.global_position
@@ -45,8 +45,8 @@ func _tele_frame() -> void:
 	for c in 2:
 		var x := game.player.xr_ctrl[c].global_transform
 		var q := Quaternion(x.basis.orthonormalized())
-		var bs := game.player._base(c)
-		var tp := game.player._tip(c)
+		var bs := game.player.blade_base(c)
+		var tp := game.player.blade_tip(c)
 		row += ",%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f" % [x.origin.x, x.origin.y, x.origin.z, q.x, q.y, q.z, q.w, bs.x, bs.y, bs.z, tp.x, tp.y, tp.z]
 	tele_f.store_line(row)
 	tele_n += 1
@@ -56,7 +56,7 @@ func _tele_frame() -> void:
 			tele_ev.flush()
 
 
-func _tele_note(n: Dictionary, outcome: String, used: int) -> void:
+func tele_note(n: Dictionary, outcome: String, used: int) -> void:
 	if tele_ev == null:
 		return
 	var nd: Node3D = n["node"]

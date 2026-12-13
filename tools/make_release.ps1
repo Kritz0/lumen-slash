@@ -4,7 +4,7 @@
 #   tools\make_release.ps1 -Publish           also commit, push and create the GitHub release
 #   tools\make_release.ps1 -Beta ...          the same for the beta channel, from the git branch "beta"
 # Stable is released from the branch "main". Players switch with "Beta version" in the game's options.
-param([string]$Version = "", [string]$Notes = "", [switch]$Publish, [switch]$Beta)
+param([string]$Version = "", [string]$Notes = "", [switch]$Publish, [switch]$Beta, [string]$CommitTrailer = "")
 $ErrorActionPreference = "Stop"
 $godot = "C:\Tools\Godot4.8\Godot_v4.8-stable_win64_console.exe"
 $root = Split-Path $PSScriptRoot
@@ -70,10 +70,12 @@ if ($Publish) {
     $title = if ($Beta) { "Lumen Slash $Version beta" } else { "Lumen Slash $Version" }
     $tag = if ($Beta) { "v$Version-beta" } else { "v$Version" }
     if (-not $Notes) { $Notes = $title }
-    $kind = if ($Beta) { @("--prerelease") } else { @() }
+    $kind = @(if ($Beta) { "--prerelease" })
     # the release first, so that the file the manifest points to exists when the manifest is pushed
     Invoke-Checked $git -C $root add -A
-    & $git -C $root commit -m "Release $Version $channel"
+    $message = @("-m", "Release $Version $channel")
+    if ($CommitTrailer) { $message += "-m", $CommitTrailer }
+    & $git -C $root commit @message
     Invoke-Checked $git -C $root tag $tag
     Invoke-Checked $git -C $root push origin $tag
     Invoke-Checked $gh release create $tag $zipFile --repo $repo --title $title --notes $Notes @kind

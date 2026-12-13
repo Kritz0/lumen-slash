@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/library/beatsaver_client.gd" id="1"]
+
+[node name="BeatSaver" type="Node"]
+script = ExtResource("1")
+
+[node name="Search" type="HTTPRequest" parent="."]
+timeout = 20.0
+
+[node name="Playlists" type="HTTPRequest" parent="."]
+timeout = 20.0
+
+[node name="Cover" type="HTTPRequest" parent="."]
+timeout = 15.0
+body_size_limit = 4194304
+
+[node name="Preview" type="HTTPRequest" parent="."]
+timeout = 20.0
+
+[node name="Download" type="HTTPRequest" parent="."]
+timeout = 90.0
+body_size_limit = 125829120
+
+[connection signal="request_completed" from="Search" to="." method="_on_search"]
+[connection signal="request_completed" from="Playlists" to="." method="_on_playlists"]
+[connection signal="request_completed" from="Cover" to="." method="_on_cover"]
+[connection signal="request_completed" from="Preview" to="." method="_on_preview"]
+[connection signal="request_completed" from="Download" to="." method="_on_download"]

@@ -8,8 +8,8 @@ extends CenterContainer
 
 
 func _ready() -> void:
-	%Resume.pressed.connect(func() -> void: game._set_paused(false))
+	%Resume.pressed.connect(func() -> void: game.set_paused(false))
 	%Restart.pressed.connect(func() -> void:
-		game._unpause_now()
-		game._start(game.diff_name))
-	%PauseBack.pressed.connect(func() -> void: game._back_to_menu())
+		game.unpause_now()
+		game.start_song(game.diff_name))
+	%PauseBack.pressed.connect(func() -> void: game.back_to_menu())

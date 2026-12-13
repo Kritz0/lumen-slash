@@ -11,7 +11,7 @@ extends CanvasLayer
 
 
 
-func _fit_main() -> void:
+func fit_main() -> void:
 	# the four panels share the whole menu surface, in width and height
 	var area := (menu_roots["main"] as Control).size
 	var need := main_row.get_combined_minimum_size()
@@ -24,7 +24,7 @@ func _fit_main() -> void:
 	main_row.position = Vector2(8, 8)
 
 
-func _show_panel(which: String) -> void:
+func show_panel(which: String) -> void:
 	if which != "main" and game.sound.prev_player:
 		game.sound.song_preview = false
 		game.sound.prev_player.stop()

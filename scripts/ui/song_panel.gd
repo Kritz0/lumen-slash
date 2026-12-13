@@ -22,7 +22,7 @@ var delete_key := ""  # the song "delete" was pressed on once
 var delete_wait := 0.0
 
 
-func _refresh_library(select_key: String = "", reread: bool = true) -> void:
+func refresh_library(select_key: String = "", reread: bool = true) -> void:
 	if select_key != "":
 		lib_search.text = ""  # a new download is shown even if it does not match the filter
 	if reread:
@@ -51,11 +51,11 @@ func _refresh_library(select_key: String = "", reread: bool = true) -> void:
 	if sel >= 0:
 		song_list.select(sel)
 		if str(lib_items[sel]["key"]) != str(game.song.cur_meta.get("key", "")):
-			game.song._select_song(lib_items[sel])
+			game.song.select_song(lib_items[sel])
 	elif lib_all.is_empty():
 		game.song.cur_meta = {}
 		game.song.cur_data = {}
-		_update_song_ui()
+		update_song_ui()
 
 
 # deletes the highlighted song; the first press only asks
@@ -71,7 +71,7 @@ func _delete_song() -> void:
 		lib_delete.text = "Sure?"
 		main_msg.text = "Delete \"%s\"? Press again" % str(meta["name"]).left(32)
 		return
-	_end_delete()
+	end_delete()
 	game.sound.song_preview = false
 	game.sound.prev_player.stop()
 	game.sound.audio.stop()
@@ -79,13 +79,13 @@ func _delete_song() -> void:
 	game.lib.remove(meta)
 	game.song.cur_meta = {}
 	game.song.cur_data = {}
-	_refresh_library()
+	refresh_library()
 	if game.song.cur_meta.is_empty():
-		_update_song_ui()
+		update_song_ui()
 	main_msg.text = "Deleted: %s" % str(meta["name"]).left(32)
 
 
-func _end_delete() -> void:
+func end_delete() -> void:
 	delete_key = ""
 	delete_wait = 0.0
 	lib_delete.text = "Delete"
@@ -111,7 +111,7 @@ func _cover_texture(path: String, size: int) -> Texture2D:
 	return cover_cache[key]
 
 
-func _update_song_ui() -> void:
+func update_song_ui() -> void:
 	if game.song.cur_data.is_empty():
 		song_label.text = "No song yet  -  download one on the right"
 	else:
@@ -144,24 +144,24 @@ func _update_song_ui() -> void:
 	for i in Const.DIFFS.size():
 		diff_buttons[i].disabled = not diffs.has(Const.DIFFS[i])
 	if game.scores.scores_label:
-		game.scores._refresh_menu_info()
+		game.scores.refresh_menu_info()
 var cover_cache: Dictionary = {}
 
 
 func _ready() -> void:
 	for d in Const.DIFFS:
 		var button := get_node("%" + d) as Button
-		button.pressed.connect(func() -> void: game._start(d))
+		button.pressed.connect(func() -> void: game.start_song(d))
 		diff_buttons.append(button)
-	lib_search.text_changed.connect(func(_s: String) -> void: _refresh_library("", false))
+	lib_search.text_changed.connect(func(_s: String) -> void: refresh_library("", false))
 	lib_search.gui_input.connect(func(ev: InputEvent) -> void:
 		var click := ev as InputEventMouseButton
 		if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-			game.keyboard._open_vr_keyboard(lib_search))
+			game.keyboard.open_vr_keyboard(lib_search))
 	lib_delete.pressed.connect(func() -> void: _delete_song())
 	song_list.item_selected.connect(func(i: int) -> void:
-		_end_delete()
+		end_delete()
 		main_msg.text = ""
-		game.song._select_song(lib_items[i])
-		game.sound._play_song_preview())
-	mode_pick.pressed.connect(func() -> void: game.song._cycle_song_mode())
+		game.song.select_song(lib_items[i])
+		game.sound.play_song_preview())
+	mode_pick.pressed.connect(func() -> void: game.song.cycle_song_mode())

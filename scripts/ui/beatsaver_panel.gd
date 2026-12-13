@@ -44,12 +44,12 @@ const LEN_FILTERS := [["any length", {}], ["under 2 min", {"maxDuration": 120}],
 const NPS_FILTERS := [["any speed", {}], ["up to 3 blocks/s", {"maxNps": 3}], ["3 - 6 blocks/s", {"minNps": 3, "maxNps": 6}], ["over 6 blocks/s", {"minNps": 6}]]
 
 
-func _open_browse() -> void:
+func open_browse() -> void:
 	if browse_results.is_empty():
-		_do_search()
+		do_search()
 
 
-func _do_search() -> void:
+func do_search() -> void:
 	search_timer.stop()
 	want_all = false
 	source = {"kind": "playlists" if playlist_mode else "search", "id": 0, "page": 0}
@@ -81,10 +81,10 @@ func _request_page(append: bool) -> void:
 		mapper_button.disabled = true
 	var page := int(source["page"])
 	match str(source["kind"]):
-		"playlists": game.lib.playlists(browse_search.text, page)
-		"playlist": game.lib.playlist_maps(int(source["id"]), page)
-		"mapper": game.lib.uploader_maps(int(source["id"]), page)
-		_: game.lib.search(browse_search.text, browse_sort.get_item_text(browse_sort.selected), _search_filters(), page)
+		"playlists": game.beatsaver.playlists(browse_search.text, page)
+		"playlist": game.beatsaver.playlist_maps(int(source["id"]), page)
+		"mapper": game.beatsaver.uploader_maps(int(source["id"]), page)
+		_: game.beatsaver.search(browse_search.text, browse_sort.get_item_text(browse_sort.selected), _search_filters(), page)
 
 
 func _load_more() -> void:
@@ -129,7 +129,7 @@ func _check_updates() -> void:
 	source = {"kind": "updates", "id": 0, "page": 0}
 	appending = false
 	browse_status.text = "Checking %d maps..." % ids.size()
-	game.lib.maps_by_id(ids)
+	game.beatsaver.maps_by_id(ids)
 
 
 func _installed() -> Dictionary:
@@ -173,7 +173,7 @@ func _next_download() -> void:
 	var r: Dictionary = dl_queue[0]
 	browse_status.text = "Downloading %d/%d: %s" % [dl_total - dl_queue.size() + 1, dl_total, str(r["name"])]
 	browse_dl.disabled = true
-	game.lib.download(r)
+	game.beatsaver.download(r)
 
 
 func _cycle_filter(length: bool) -> void:
@@ -192,9 +192,9 @@ func _set_playlist_mode(on: bool) -> void:
 	pl_button.text = "Back to maps" if on else "Playlists"
 
 
-func _toggle_playlists() -> void:
+func toggle_playlists() -> void:
 	_set_playlist_mode(not playlist_mode)
-	_do_search()
+	do_search()
 
 
 # fills (or extends) the list with maps or playlists and asks for their pictures
@@ -210,11 +210,11 @@ func _fill_browse(results: Array, lines: Array) -> void:
 		var key := str(results[i].get("key", "pl%d" % int(results[i].get("id", 0))))
 		results[i]["pic"] = key
 		browse_results.append(results[i])
-		browse_list.add_item(str(lines[i]), game.lib.covers.get(key))
+		browse_list.add_item(str(lines[i]), game.beatsaver.covers.get(key))
 	for r in browse_results:
 		wanted.append([str(r["pic"]), str(r.get("cover_url", ""))])
-	game.lib.request_covers(wanted)
-	var pages := int(game.lib.last_pages)
+	game.beatsaver.request_covers(wanted)
+	var pages := int(game.beatsaver.last_pages)
 	more_button.disabled = results.is_empty() or str(source["kind"]) == "updates" or (pages > 0 and int(source["page"]) + 1 >= pages)
 
 
@@ -266,7 +266,7 @@ func _on_search_done(results: Array, err: String) -> void:
 
 func _browse_pick(i: int) -> void:
 	var r: Dictionary = browse_results[i]
-	browse_pic.texture = game.lib.covers.get(str(r.get("pic", "")))
+	browse_pic.texture = game.beatsaver.covers.get(str(r.get("pic", "")))
 	if playlist_mode:  # open the playlist
 		_set_playlist_mode(false)
 		source = {"kind": "playlist", "id": int(r["id"]), "page": 0}
@@ -284,10 +284,10 @@ func _browse_pick(i: int) -> void:
 	browse_info.text = text
 	browse_dl.disabled = not dl_queue.is_empty()
 	mapper_button.disabled = int(r.get("uploader", 0)) == 0
-	game.sound._stop_preview()
+	game.sound.stop_preview()
 	if str(r["preview"]) != "":
 		browse_status.text = "Loading preview..."
-		game.lib.preview(str(r["preview"]))
+		game.beatsaver.preview(str(r["preview"]))
 
 
 func _do_download() -> void:
@@ -296,7 +296,7 @@ func _do_download() -> void:
 		return
 	browse_status.text = "Downloading..."
 	browse_dl.disabled = true
-	game.lib.download(browse_results[sel[0]])
+	game.beatsaver.download(browse_results[sel[0]])
 
 
 func _on_download_done(meta: Dictionary, err: String) -> void:
@@ -304,7 +304,7 @@ func _on_download_done(meta: Dictionary, err: String) -> void:
 	if not dl_queue.is_empty():
 		dl_queue.pop_front()
 		if err == "":
-			game.song_panel._refresh_library()
+			game.song_panel.refresh_library()
 		if not dl_queue.is_empty():
 			_next_download()
 			return
@@ -315,34 +315,34 @@ func _on_download_done(meta: Dictionary, err: String) -> void:
 		browse_status.text = err
 		return
 	browse_status.text = "Downloaded: %s" % str(meta["name"])
-	game.song_panel._refresh_library(str(meta["key"]))
+	game.song_panel.refresh_library(str(meta["key"]))
 
 
 func _ready() -> void:
-	game.lib.search_done.connect(_on_search_done)
-	game.lib.download_done.connect(_on_download_done)
-	game.lib.preview_done.connect(func(stream: AudioStream, err: String) -> void: game.sound._on_preview_done(stream, err))
-	game.lib.playlists_done.connect(_on_playlists_done)
-	game.lib.cover_done.connect(_on_cover_done)
-	browse_search.text_submitted.connect(func(_s: String) -> void: _do_search())
+	game.beatsaver.search_done.connect(_on_search_done)
+	game.beatsaver.download_done.connect(_on_download_done)
+	game.beatsaver.preview_done.connect(func(stream: AudioStream, err: String) -> void: game.sound.on_preview_done(stream, err))
+	game.beatsaver.playlists_done.connect(_on_playlists_done)
+	game.beatsaver.cover_done.connect(_on_cover_done)
+	browse_search.text_submitted.connect(func(_s: String) -> void: do_search())
 	browse_search.text_changed.connect(func(_s: String) -> void: search_timer.start())
 	browse_search.gui_input.connect(func(ev: InputEvent) -> void:
 		var click := ev as InputEventMouseButton
 		if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-			game.keyboard._open_vr_keyboard(browse_search))
+			game.keyboard.open_vr_keyboard(browse_search))
 	browse_sort.get_popup().add_theme_font_size_override("font_size", 24)
-	browse_sort.item_selected.connect(func(_i: int) -> void: _do_search())
-	%SearchButton.pressed.connect(func() -> void: _do_search())
+	browse_sort.item_selected.connect(func(_i: int) -> void: do_search())
+	%SearchButton.pressed.connect(func() -> void: do_search())
 	len_button.pressed.connect(func() -> void: _cycle_filter(true))
 	nps_button.pressed.connect(func() -> void: _cycle_filter(false))
-	pl_button.pressed.connect(func() -> void: _toggle_playlists())
+	pl_button.pressed.connect(func() -> void: toggle_playlists())
 	tag_button.pressed.connect(func() -> void: _cycle_more_filter(0))
 	date_button.pressed.connect(func() -> void: _cycle_more_filter(1))
 	rank_button.pressed.connect(func() -> void: _cycle_more_filter(2))
-	search_timer.timeout.connect(_do_search)
+	search_timer.timeout.connect(do_search)
 	browse_list.item_selected.connect(func(i: int) -> void: _browse_pick(i))
 	browse_dl.pressed.connect(func() -> void: _do_download())
-	browse_prev.pressed.connect(func() -> void: game.sound._toggle_preview())
+	browse_prev.pressed.connect(func() -> void: game.sound.toggle_preview())
 	more_button.pressed.connect(func() -> void: _load_more())
 	all_button.pressed.connect(func() -> void: _get_all())
 	mapper_button.pressed.connect(func() -> void: _by_mapper())

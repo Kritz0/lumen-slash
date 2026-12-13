@@ -28,8 +28,8 @@ anderen Rechner das Projekt einmal im Editor öffnen, damit Godot die Klassen ei
 | `scenes/` | alles, was man sieht: Welt, Spieler, Säbel, Blöcke, Effekte, Menüs |
 | `scripts/` | die Logik, ein Skript je Aufgabe |
 | `assets/` | Materialien, Meshes, Texturen, Button- und Panel-Stile |
-| `shaders/` | Shader für Glasblöcke, Wände, Laufbahn, Staub, Sturmhimmel |
-| `tests/` | Funktionstest ohne Brille |
+| `shaders/` | Shader für Glasblöcke, Wände, Laufbahn, Staub, Nebel, Anzeige-Ring, Sturmhimmel |
+| `tests/` | Funktionstest und Durchlauf aller Maps ohne Brille |
 | `testmap/` | Skript, das zwei Test-Songs erzeugt |
 | `tools/` | Helfer für die SteamVR-Tastatur am PC, Release-Skript |
 | `frame/` | Helfer für die SteamVR-Tastatur auf der Steam Frame |
@@ -48,7 +48,8 @@ anderen Rechner das Projekt einmal im Editor öffnen, damit Godot die Klassen ei
 | `world/` | Tunnel, Lichtshow, eigene Bühnen von Mods |
 | `effects/`, `audio/` | Funken und Splitter, Musik und Geräusche |
 | `ui/` | ein Skript je Menüteil, dazu HUD und Texteingabe |
-| `library/` | BeatSaver, Downloads, Maps lesen, Mod-Daten |
+| `library/` | BeatSaver, Downloads, Maps und Lichtsignale lesen, Mod-Daten |
+| `debug/` | Startschalter zum Testen |
 
 `Game` ist der Knoten `Main`. Jeder andere Teil holt ihn sich so:
 
@@ -69,13 +70,13 @@ Während des Spiels überschreibt die Lichtshow Farbe und Helligkeit der beleuch
 **Neue Deko:** In `scenes/world/world.tscn` unter `Tunnel/Content` einfügen. Soll sie auf die Lichtshow
 reagieren, den Knoten in eine der Gruppen `light_0` bis `light_4` stecken. Ringe, Balken, Stäbe und
 Masten wandern auf den Spieler zu; Anzahl und Schleifenlänge stehen in `world/world.gd`
-(`_animate_world`), bei mehr Teilen also dort mitändern.
+(`_scroll_scenery`), bei mehr Teilen also dort mitändern.
 
 **Menü:** Die Teile liegen einzeln in `scenes/ui/`. Knöpfe, die ein Skript benutzt, haben einen
 eindeutigen Namen (`%Name`). Verschieben ist frei, beim Umbenennen das Skript anpassen.
 
 **Neue Option:**
-1. Variable in `config/settings.gd` anlegen und in `_load_settings` und `_save_settings` eintragen.
+1. Variable in `config/settings.gd` anlegen und in `load_settings` und `save_settings` eintragen.
 2. Knopf oder Regler in `scenes/ui/options_panel.tscn` einfügen, mit eindeutigem Namen.
 3. In `ui/options_panel.gd` verbinden (`_ready`), bei Reglern auch in `load_values`.
 
@@ -92,6 +93,10 @@ BeatSaver und braucht Internet.
 
 Weitere Schalter für den Spielstart (hinter `--`): `--vr-sim`, `--autoplay`, `--song=`, `--diff=`,
 `--quit-after=`, `--shot=`, `--pl-test`.
+
+`tests\run_map_sweep.ps1` spielt jede installierte Map in jeder Schwierigkeit im Schnelldurchlauf durch.
+
+Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Neue Version veröffentlichen
 

@@ -24,7 +24,7 @@ func _kb_set(t: String) -> void:
 	field.text = t
 	field.caret_column = t.length()
 	if field == game.song_panel.lib_search:
-		game.song_panel._refresh_library("", false)
+		game.song_panel.refresh_library("", false)
 	else:
 		game.browser.search_timer.start()
 
@@ -45,9 +45,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 # SteamVR's own keyboard: OpenXR cannot ask for it, a small OpenVR helper does. On the PC that is
 # tools/vr_keyboard.exe, on the headset frame/vr_keyboard.py.
-func _open_vr_keyboard(field: LineEdit) -> void:
+func open_vr_keyboard(field: LineEdit) -> void:
 	if field != _kb_field():
-		_close_vr_keyboard()
+		close_vr_keyboard()
 	kb_target = field
 	if "--vr-sim" in OS.get_cmdline_user_args():
 		return
@@ -99,7 +99,7 @@ func _keyboard_spot() -> Transform3D:
 	return Transform3D(Basis.looking_at(ahead, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(-35.0)), at)
 
 
-func _poll_vr_keyboard(delta: float) -> void:
+func poll_vr_keyboard(delta: float) -> void:
 	if kb_pid <= 0:
 		return
 	kb_wait -= delta
@@ -132,7 +132,7 @@ func blocks_menu() -> bool:
 	return on_headset and (kb_pid > 0 or Time.get_ticks_msec() < kb_free_at)
 
 
-func _close_vr_keyboard() -> void:
+func close_vr_keyboard() -> void:
 	if kb_pid > 0 and OS.is_process_running(kb_pid):
 		if on_headset:  # asked to leave, so that it takes the keyboard with it
 			var stop := FileAccess.open("%s.stop-%d" % [KB_RESULT, kb_pid], FileAccess.WRITE)

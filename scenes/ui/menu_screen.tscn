@@ -18,29 +18,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(1, 0, 0, 0)
 
-[node name="EnergyBack" type="ColorRect" parent="." unique_id=1169049074]
-visible = false
-offset_left = 440.0
-offset_top = 16.0
-offset_right = 840.0
-offset_bottom = 24.0
-color = Color(1, 1, 1, 0.12)
-
-[node name="EnergyBar" type="ColorRect" parent="." unique_id=276574181]
-visible = false
-offset_left = 440.0
-offset_top = 16.0
-offset_right = 640.0
-offset_bottom = 24.0
-color = Color(0.4, 1, 0.5, 0.9)
-
-[node name="Accuracy" type="Label" parent="." unique_id=969831519]
-offset_left = 20.0
-offset_top = 12.0
-offset_right = 20.0
-offset_bottom = 12.0
-theme_override_font_sizes/font_size = 16
-
 [node name="Dim" type="ColorRect" parent="." unique_id=1714015475]
 anchors_preset = 15
 anchor_right = 1.0
