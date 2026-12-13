@@ -1,11 +1,11 @@
 {
     "schema":  "framedrop.install/v1",
     "name":  "Lumen Slash Beta",
-    "version":  "1.1.1.2",
+    "version":  "1.1.1",
     "files":  [
                   {
-                      "url":  "https://raw.githubusercontent.com/Kritz0/lumen-slash/dist/LumenSlash-beta-1.1.1.2-linux-arm64.zip",
-                      "sha256":  "831400bc4a01719a0a481f76ede8648b4597bb8cf5ac3802f3cfca388dfd0f23"
+                      "url":  "https://raw.githubusercontent.com/Kritz0/lumen-slash/dist/LumenSlash-beta-1.1.1-linux-arm64.zip",
+                      "sha256":  "77a1ea9af031fced826977ed954331e019e378d85e69ed76ab587b4fe637a316"
                   }
               ],
     "frameport":  {
